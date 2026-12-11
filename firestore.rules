@@ -9,7 +9,7 @@ service cloud.firestore {
     match /{col}/{uid} {
       allow read: if logueado() && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes'];
       allow write: if esDueno(uid) && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes']
-                   && request.resource.size() < 200;
+                   && request.resource.data.size() < 200;
     }
 
     // Turnos privados: solo los ve y los edita su dueño.
