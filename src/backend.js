@@ -2,11 +2,12 @@ import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
 import {getFirestore,collection,doc,onSnapshot,setDoc} from 'firebase/firestore';
 import {getAnalytics,logEvent,isSupported} from 'firebase/analytics';
-let app,auth,fs,an=null;
+let app,auth,fs,an=null,pre='';
 window.TPBackend={
-  init(cfg){
+  init(cfg,prefijo){
+    pre=prefijo||'';
     app=initializeApp(cfg);auth=getAuth(app);fs=getFirestore(app);
-    isSupported().then(ok=>{if(ok&&cfg.measurementId)an=getAnalytics(app)}).catch(()=>{});
+    isSupported().then(ok=>{if(ok&&cfg.measurementId&&!pre)an=getAnalytics(app)}).catch(()=>{});
     getRedirectResult(auth).catch(()=>{});
   },
   onUser(cb){return onAuthStateChanged(auth,cb)},
@@ -17,8 +18,8 @@ window.TPBackend={
   },
   logout(){return signOut(auth)},
   db:{
-    collection:c=>({onSnapshot:(next,err)=>onSnapshot(collection(fs,c),s=>next({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
-    doc:p=>({set:d=>setDoc(doc(fs,p),d),onSnapshot:(next,err)=>onSnapshot(doc(fs,p),s=>next({exists:s.exists(),data:()=>s.data()}),err)})
+    collection:c=>({onSnapshot:(next,err)=>onSnapshot(collection(fs,pre+c),s=>next({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
+    doc:p=>({set:d=>setDoc(doc(fs,pre+p),d),onSnapshot:(next,err)=>onSnapshot(doc(fs,pre+p),s=>next({exists:s.exists(),data:()=>s.data()}),err)})
   },
   log(ev,params){try{an&&logEvent(an,ev,params||{})}catch(e){}}
 };

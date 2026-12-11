@@ -3,18 +3,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function logueado() { return request.auth != null; }
     function esDueno(uid) { return logueado() && request.auth.uid == uid; }
+    function compartida(col) { return col.matches('(prueba_)?(turnos|lugares|anot|perfiles|clubes)'); }
+    function privada(col) { return col.matches('(prueba_)?privados'); }
 
-    // Colecciones compartidas: todos los usuarios logueados leen,
-    // cada uno escribe solo su propio documento (id = su uid).
+    // Compartidas: todos los logueados leen; cada uno escribe solo su documento (id = su uid).
+    // Privadas: solo su dueño. Las colecciones con "prueba_" son de la versión de prueba.
     match /{col}/{uid} {
-      allow read: if logueado() && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes'];
-      allow write: if esDueno(uid) && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes']
+      allow read: if (logueado() && compartida(col)) || (esDueno(uid) && privada(col));
+      allow write: if esDueno(uid) && (compartida(col) || privada(col))
                    && request.resource.data.size() < 200;
-    }
-
-    // Turnos privados: solo los ve y los edita su dueño.
-    match /privados/{uid} {
-      allow read, write: if esDueno(uid);
     }
   }
 }

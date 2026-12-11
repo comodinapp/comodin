@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comodín · Turnos de pádel</title>
+<meta name="description" content="Los turnos fijos de pádel de todos los clubes de la zona en un solo lugar. ¿Te falta alguien? Publicalo y se anota quien quiera.">
+<meta name="theme-color" content="#1652c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: club de barrio, práctico y alegre; se usa desde el celular entre partido y partido
+   IDEA: la pizarra del club donde se anotan los turnos
+   PICTURE: el tablero mismo (tarjetas con hora grande), una cancha dibujada en la cabecera
+   COLOUR+TYPE: azul cancha dominante, líneas blancas, verde-amarillo pelota de acento; Barlow Condensed + Inter
+   LAYOUT: cabecera azul angosta, pestañas, una columna de tarjetas */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fc,#0b1424);--card:light-dark(#fff,#13203a);--ink:light-dark(#0d1b33,#eaf0fb);--mute:light-dark(#5a6a85,#9fb0cc);--line:light-dark(#dde5f2,#24365a);--court:#1652c4;--courtd:#0e3a8f;--ball:#d4f24a;--warn:#e0533d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--court);color:#fff;position:relative;overflow:hidden}
+header .wrap{display:flex;gap:16px;align-items:center;padding-block:22px 18px}
+header h1{font-size:clamp(34px,7vw,48px)}
+header p{margin:6px 0 0;color:#d9e5ff;max-width:46ch;font-size:15px}
+header .yo{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:14px;color:#d9e5ff}header .yo[hidden]{display:none}.salir{min-height:32px;padding:0 12px;background:#ffffff26;color:#fff;font-size:14px}
+.prueba{background:repeating-linear-gradient(45deg,#d4f24a 0 14px,#c4e23a 14px 28px);color:#0d1b33;font-weight:700;text-align:center;padding:8px 12px;font-size:14px}.prueba[hidden]{display:none}
+header svg{flex:none;width:clamp(84px,18vw,150px);height:auto}
+nav{background:var(--courtd);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:#d9e5ff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--ball);color:#0d1b33}
+nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:9px;background:#ffffff30;font-size:12px;text-align:center}
+nav a[aria-current=page] .n{background:#0d1b3322}
+</style>
+<div class="prueba" id="prueba" hidden>Versión de prueba: los datos que cargues acá no aparecen en la app real.</div>
+<header><div class="wrap">
+  <div style="flex:1">
+    <h1>Comodín</h1>
+    <div class="yo" id="yo" hidden><span id="yoNom"></span><button type="button" class="salir" data-a="salir">Salir</button></div>
+    <p>¿Te falta uno? Siempre hay un comodín. Los turnos fijos de todos los clubes en un solo lugar: publicás lo que te falta y se suma quien pueda.</p>
+  </div>
+  <svg viewBox="0 0 150 130" aria-hidden="true">
+    <g transform="rotate(-10 60 65)"><rect x="22" y="14" width="72" height="104" rx="9" fill="#0e3a8f" opacity=".6"/></g>
+    <g transform="rotate(8 85 65)"><rect x="48" y="10" width="78" height="110" rx="10" fill="#fff"/>
+      <rect x="58" y="34" width="58" height="62" rx="3" fill="#2a6ae0"/><line x1="87" y1="30" x2="87" y2="100" stroke="#fff" stroke-width="2.4"/>
+      <line x1="58" y1="65" x2="116" y2="65" stroke="#fff" stroke-width="1.4"/><circle cx="102" cy="48" r="6" fill="#d4f24a"/>
+      <text x="56" y="28" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1652c4">C</text>
+      <text x="118" y="114" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1652c4" text-anchor="end">C</text></g>
+  </svg>
+</div></header>
+<nav><div class="wrap" id="tabs">
+  <a href="#faltan" data-v="faltan">Falta gente<span class="n" id="nFaltan">0</span></a>
+  <a href="#paravos" data-v="paravos">Para vos<span class="n" id="nPara" hidden>0</span></a>
+  <a href="#fijos" data-v="fijos">Turnos fijos</a>
+  <a href="#mios" data-v="mios">Mis turnos</a>
+  <a href="#perfil" data-v="perfil">Mi perfil</a>
+</div></nav>
+
+<style>
+main{padding-block:22px 60px}
+.status{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.bar h2{font-size:30px;flex:1 1 100%}
+.bar select,.bar input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;flex:1 1 150px}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;box-shadow:0 1px 0 var(--line)}
+.time{grid-row:span 3;text-align:center;border-right:2px dashed var(--line);padding-right:14px;min-width:76px}
+.time .big{font-size:34px;white-space:nowrap}
+.time small{display:block;color:var(--mute);font-size:13px;white-space:nowrap}
+.card h3{font-size:24px}
+.meta{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 9px;border-radius:20px;background:light-dark(#e8effc,#1d3156);color:var(--ink);white-space:nowrap}
+.chip.hot{background:var(--ball);color:#0d1b33;font-weight:600}
+.chip.priv{background:light-dark(#efe7f7,#33264a)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.pri{background:var(--court);color:#fff}.sec{background:light-dark(#e8effc,#1d3156);color:var(--ink)}
+.dan{background:transparent;color:var(--warn);border:1px solid currentColor}
+a.wa{color:var(--court);font-weight:600;text-decoration:none;padding:10px 4px}
+:root[data-theme=dark] a.wa{color:var(--ball)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) a.wa{color:var(--ball)}}
+.who{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.day{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;margin:18px 0 8px;color:var(--court)}
+.empty{text-align:center;color:var(--mute);padding:28px 16px;border:2px dashed var(--line);border-radius:16px}
+.panel{grid-column:1/-1;background:light-dark(#f4f7fc,#0e1a30);border-radius:12px;padding:12px;margin-top:8px;display:grid;gap:10px}
+form.f{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:18px}
+form.f h3{grid-column:1/-1;font-size:26px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.w{grid-column:1/-1}
+label input,label select,label textarea,.panel select,.panel input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;font-weight:400;width:100%}
+.seg{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+.seg label{flex:1 1 140px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:500}
+.seg input{width:auto;min-height:0}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.aviso{display:block;background:var(--ball);color:#0d1b33;font-weight:600;text-decoration:none;padding:12px 16px;border-radius:12px}.aviso[hidden]{display:none}
+.grid{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
+.grid .h{font-weight:600;text-align:center;font-size:13px;color:var(--mute)}
+.grid label{display:flex;justify-content:center;align-items:center;min-height:40px;border:1px solid var(--line);border-radius:10px;font-weight:400}
+.grid label:has(input:checked){background:var(--court);color:#fff;border-color:var(--court)}
+.grid input{width:20px;height:20px;min-height:0;accent-color:var(--ball)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.otra{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:light-dark(#f4f7fc,#0e1a30);border-radius:12px;padding:12px}.otra[hidden]{display:none}
+@media(max-width:560px){.otra{grid-template-columns:minmax(0,1fr)}}
+.map{font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--court);text-decoration:none;margin-left:6px;padding:6px 10px;border-radius:20px;background:light-dark(#e8effc,#1d3156);white-space:nowrap;vertical-align:middle}
+:root[data-theme=dark] .map{color:var(--ball)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .map{color:var(--ball)}}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;text-decoration:none}
+.estado{grid-column:1/-1;margin-top:6px;padding:10px 12px;border-radius:10px;background:light-dark(#e8effc,#1d3156);font-size:14px;font-weight:500}
+.estado.ok{background:var(--ball);color:#0d1b33}.estado.no{background:light-dark(#fde7e3,#3a1f1b)}
+.pedidos{grid-column:1/-1;margin-top:8px;padding:10px 12px;border:2px solid var(--ball);border-radius:12px;display:grid;gap:8px;font-size:14px}
+.ped{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.pb{display:flex;gap:6px;align-items:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+.cal{display:grid;gap:8px;max-width:360px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh strong{text-transform:capitalize}.calh button{min-width:44px;padding:0}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calg b{font-size:12px;color:var(--mute);font-weight:600}
+.calg span,.calg button{min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;color:var(--mute);padding:0}
+.calg b.dia{color:var(--court);font-weight:700}
+.calg button.ok,.calg .dia{background:light-dark(#cfe0ff,#24427a);color:var(--ink);font-weight:700}
+.calg .pas{background:light-dark(#eef2f8,#152340);opacity:.6}
+.calg .sel{background:var(--ball)!important;color:#0d1b33!important;font-weight:800;box-shadow:0 0 0 3px var(--court);transform:scale(1.08)}
+.calg .pub{border:2px solid var(--ball);color:var(--ink)}
+.calg .hoy{text-decoration:underline}
+.login{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px;max-width:520px}.login h2{font-size:32px}.login p{margin:0;color:var(--mute)}
+.google{display:inline-flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1b33;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:560px){form.f{grid-template-columns:minmax(0,1fr)}.time{min-width:64px}.time .big{font-size:28px}}
+</style>
+<div class="wrap" style="padding-top:14px"><a href="#paravos" id="aviso" class="aviso" hidden><span></span> Ver ahora →</a><a href="#faltan" id="pedidos" class="aviso" style="margin-top:8px" hidden><span></span> Confirmar →</a></div>
+<main class="wrap" id="app"><div class="status">Cargando…</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const ORDEN=[1,2,3,4,5,6,0];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoy=()=>ymd(new Date());
+const pYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fFecha=s=>{const d=pYmd(s);return DIAS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const nid=()=>Math.random().toString(36).slice(2,10);
+function proximas(dia,n=4){const o=[],d=new Date();d.setHours(0,0,0,0);while(o.length<n){if(d.getDay()==dia)o.push(ymd(d));d.setDate(d.getDate()+1)}return o}
+const mapa=x=>' <a class="map" href="'+esc((clubes().find(c=>norm(c.n+c.z)===norm(x.club+(x.zona||'')))||{}).u||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Padel '+x.club+' '+(x.zona||'')+' Buenos Aires'))+'" target="_blank" rel="noopener">Cómo llegar</a>';
+const durTxt=m=>m%60?Math.floor(m/60)+' h 30':(m/60)+' h';
+const CATS=['Principiantes','8va','7ma','6ta','5ta','4ta','3ra','2da','1ra'];
+const CATS_T=['Principiantes','8va','7ma','6ta','5ta','4ta','3ra','2da','1ra','8va/7ma','7ma/6ta','6ta/5ta','5ta/4ta','4ta/3ra','3ra/2da','2da/1ra'];
+const catSel=(lista,v,req,vacio)=>'<select name="cat"'+(req?' required':'')+'>'+'<option value=""'+(v?'':' selected')+(req?' disabled':'')+'>'+vacio+'</option>'+
+  (v&&!lista.includes(v)?'<option selected>'+esc(v)+'</option>':'')+lista.map(c=>'<option'+(c===v?' selected':'')+'>'+c+'</option>').join('')+'</select>';
+const waLink=(t,msg)=>{const d=String(t||'').replace(/\D/g,'');return d.length>=8?'https://wa.me/'+d+(msg?'?text='+encodeURIComponent(msg):''):''};
+const perfilOk=id=>{const p=S.perfiles[id]||{};return !!(p.apodo&&p.genero&&p.cat&&waLink(p.wa))};
+const generoOk=(l,id)=>{const g=S.perfiles[id]?.genero;return l.formato==='Femenino'?g==='Mujer':l.formato==='Masculino'?g==='Hombre':true};
+const turnoTxt=l=>fFecha(l.fecha)+' '+l.hora+' en '+l.club+(l.zona?' ('+l.zona+')':'');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+let nomGoogle='',lectura=false,db=null,user=null,me=null,view='faltan',ready=false;
+const S={turnos:{},lugares:{},anot:{},perfiles:{},clubes:{},priv:[]};
+const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:''};
+const CLUBES_BASE=[['Gioco Padel Club','Gral. Rodríguez','https://maps.app.goo.gl/GBiPET5zFdthiVt58'],['Gioco','La Reja'],['Back to Padel Social Club','Francisco Álvarez'],['3+1 Padel','Gral. Rodríguez'],['RedFit Padel Nine','Moreno'],['Padel HOM','Moreno'],['Pampa','Gral. Rodríguez']];
+const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function clubes(){
+  const m=new Map();
+  for(const [n,z,u] of CLUBES_BASE)m.set(norm(n+z),{n,z,u});
+  for(const d of Object.values(S.clubes||{}))for(const c of (d.items||[]))if(c&&c.n&&!m.has(norm(c.n+c.z)))m.set(norm(c.n+c.z),{n:String(c.n),z:String(c.z||''),u:/^https:\/\//.test(c.u||'')?c.u:''});
+  return [...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'es'));
+}
+const nombres={};
+
+function nombre(id){return (S.perfiles[id]?.apodo)||nombres[id]||'Alguien'}
+async function resolver(ids){return;
+  const f=ids.filter(i=>i&&!(i in nombres));if(!f.length||!user?.profiles)return;
+  f.forEach(i=>nombres[i]='');
+  try{const ps=await user.profiles(f);f.forEach(i=>nombres[i]=ps?.[i]?.name||'');render()}catch(e){}
+}
+const misPub=()=>S.turnos[me]?.items||[];
+const misLug=()=>S.lugares[me]?.items||[];
+const misAnot=()=>S.anot[me]?.items||{};
+
+function status(t){$('#app').innerHTML='<div class="status">'+esc(t)+'</div>'}
+
+/* ---------- vistas ---------- */
+const POS={drive:'drive',reves:'revés',indistinto:'cualquier posición'};
+const FRANJAS=[['m','Mañana','hasta 12 h'],['t','Tarde','12 a 18 h'],['n','Noche','desde 18 h']];
+const franja=h=>{const x=+String(h).slice(0,2);return x<12?'m':x<18?'t':'n'};
+const anotPos=v=>typeof v==='object'&&v?v.p||'indistinto':'indistinto';
+const anotFecha=v=>typeof v==='object'&&v?v.f:v;
+function anotadas(key,l){
+  l=l||abiertas().find(x=>x.key===key)||{};
+  return Object.entries(S.anot).filter(([,d])=>d.items&&d.items[key]).map(([u,d])=>({u,p:anotPos(d.items[key]),e:l.ok&&l.ok[u]?'ok':l.rech&&l.rech[u]?'rech':'pend'}));
+}
+function cupos(l,an){
+  let d=l.fd||0,r=l.fr||0,i=(l.fd==null&&l.fr==null&&l.fi==null)?(l.faltan||0):(l.fi||0);
+  for(const a of an){
+    if(a.e!=='ok')continue;
+    if(a.p==='drive'&&d>0)d--;else if(a.p==='reves'&&r>0)r--;else if(i>0)i--;else if(d>0)d--;else if(r>0)r--;
+  }
+  return {d,r,i,t:d+r+i};
+}
+const entra=(c,p)=>p==='drive'?c.d+c.i>0:p==='reves'?c.r+c.i>0:c.t>0;
+const faltaTxt=(n,p)=>'Falta'+(n>1?'n ':' ')+n+' '+POS[p];
+function abiertas(){
+  const h=hoy(),out=[];
+  for(const [own,d] of Object.entries(S.lugares))for(const l of (d.items||[]))if(!l.cerrado&&l.fecha>=h)out.push({...l,own,key:own+'|'+l.id});
+  return out.sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+}
+function paraMi(){
+  const disp=new Set(S.perfiles[me]?.disp||[]);if(!disp.size)return [];
+  const pf=S.perfiles[me]||{},tipos=pf.tipos||(pf.tipo?[pf.tipo]:[]);
+  return abiertas().filter(l=>{if(l.own===me||!generoOk(l,me))return false;if(tipos.length&&!tipos.includes(l.formato)&&l.formato!=='Libre')return false;
+    if(!disp.has(pYmd(l.fecha).getDay()+'-'+franja(l.hora)))return false;const an=anotadas(l.key,l);return !an.some(a=>a.u===me)&&cupos(l,an).t>0});
+}
+function pedidosPend(){let n=0;for(const l of abiertas())if(l.own===me)n+=anotadas(l.key,l).filter(a=>a.e==='pend').length;return n}
+const posTxt=p=>p==='indistinto'?'cualquiera':POS[p];
+function cardLugar(l,ids){
+  const an=anotadas(l.key,l);an.forEach(a=>ids.add(a.u));ids.add(l.own);
+  const c=cupos(l,an),mio=l.own===me,mia=an.find(a=>a.u===me);
+  let acts='',estado='';
+  if(mio)acts='<button class="sec" data-a="copiar" data-k="'+esc(l.key)+'">Copiar aviso para WhatsApp</button><button class="dan" data-a="cerrar" data-id="'+esc(l.id)+'">Cerrar búsqueda</button>';
+  else if(mia){
+    const yoNom=S.perfiles[me]?.apodo||'';
+    if(mia.e==='ok')estado='<div class="estado ok">¡Confirmado! '+esc(nombre(l.own))+' aceptó tu lugar de '+esc(posTxt(mia.p))+'.</div>';
+    else if(mia.e==='rech')estado='<div class="estado no">Esta vez no quedó lugar para vos.</div>';
+    else estado='<div class="estado">Pediste lugar de '+esc(posTxt(mia.p))+'. Esperando el OK de '+esc(nombre(l.own))+'.</div>';
+    const w=mia.e==='pend'&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'!\nTe pedí lugar'+(mia.p!=='indistinto'?' de '+POS[mia.p]:'')+' en tu turno del '+turnoTxt(l)+' en Comodín 🎾\n¿Me confirmás?\n'+yoNom);
+    acts=(w?'<a class="pri btn" href="'+esc(w)+'" target="_blank" rel="noopener">Avisarle por WhatsApp</a>':'')+(mia.e!=='rech'?'<button class="sec" data-a="bajo" data-k="'+esc(l.key)+'">'+(mia.e==='ok'?'Me bajo':'Cancelar pedido')+'</button>':'');
+  }
+  else if(!me){}
+  else if(!perfilOk(me))acts='<a class="pri btn" href="#perfil">Completá tu perfil para anotarte</a>';
+  else if(!generoOk(l,me))acts='<span class="hint">Este turno es '+esc(l.formato.toLowerCase())+'.</span>';
+  else{
+    if(c.d+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="drive" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de drive</button>';
+    if(c.r+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="reves" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de revés</button>';
+  }
+  const wa=!mia&&!mio&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'! Vi tu búsqueda para el '+turnoTxt(l)+' en Comodín. Te quería consultar: ');
+  if(wa)acts+='<a class="wa" href="'+esc(wa)+'" target="_blank" rel="noopener">Consultarle por WhatsApp</a>';
+  const chips=c.t?[c.d&&faltaTxt(c.d,'drive'),c.r&&faltaTxt(c.r,'reves'),c.i&&faltaTxt(c.i,'indistinto')].filter(Boolean).map(t=>'<span class="chip hot">'+esc(t)+'</span>').join(''):'<span class="chip hot">Completo</span>';
+  const persona=a=>{const t=esc((a.u===me?'vos':nombre(a.u))+' ('+posTxt(a.p)+')'),w=mio&&waLink(S.perfiles[a.u]?.wa,'¡Hola '+nombre(a.u)+'! Te escribo por tu pedido para mi turno del '+turnoTxt(l)+'.'+(a.e==='ok'?'\nEstá confirmado!':''));return w?'<a class="wa" href="'+esc(w)+'" target="_blank" rel="noopener">'+t+'</a>':t};
+  const ok=an.filter(a=>a.e==='ok'),pend=an.filter(a=>a.e==='pend');
+  let lista='';
+  if(ok.length)lista+='<div class="who">Confirmados: '+ok.map(persona).join(', ')+'</div>';
+  if(mio&&pend.length)lista+='<div class="pedidos"><strong>Pedidos para confirmar</strong>'+pend.map(a=>'<div class="ped"><span>'+persona(a)+'</span><span class="pb">'+
+    (entra(c,a.p)?'<button class="pri" data-a="aprobar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'">Aceptar</button>':'<span class="hint">Sin lugar de '+esc(posTxt(a.p))+'</span>')+
+    '<button class="sec" data-a="rechazar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'">No</button></span></div>').join('')+'</div>';
+  else if(pend.length)lista+='<div class="who">'+pend.length+' pedido'+(pend.length>1?'s':'')+' esperando confirmación</div>';
+  return '<article class="card"><div class="time"><div class="big">'+esc(l.hora)+'</div><small>'+esc(fFecha(l.fecha))+'</small></div>'+
+    '<h3>'+esc(l.club)+mapa(l)+'</h3><div class="meta">'+esc(l.zona||'')+(l.zona?' · ':'')+esc(durTxt(l.dur))+(l.canchas?' · '+esc(l.canchas)+' cancha'+(l.canchas>1?'s':''):'')+' · publica '+esc(mio?'vos':nombre(l.own))+'</div>'+
+    '<div class="chips">'+chips+'<span class="chip">'+esc(l.formato)+'</span>'+(l.cat?'<span class="chip">'+esc(l.cat)+'</span>':'')+'</div>'+
+    (l.nota?'<div class="who">“'+esc(l.nota)+'”</div>':'')+lista+estado+
+    '<div class="acts">'+acts+'</div></article>';
+}
+function vFaltan(){
+  const ids=new Set(),cards=abiertas().map(l=>cardLugar(l,ids));
+  resolver([...ids]);
+  return '<div class="bar"><h2>Falta gente</h2><span class="hint">Lugares libres de los próximos días, ordenados por fecha.</span></div>'+
+    (cards.length?'<div class="list">'+cards.join('')+'</div>':'<div class="empty">Por ahora no falta nadie en ningún turno. Si a vos te falta alguien, entrá a <a href="#mios">Mis turnos</a> y tocá “Me falta gente”.</div>');
+}
+function vParaVos(){
+  marcarVistos();
+  if(!(S.perfiles[me]?.disp||[]).length)return '<div class="bar"><h2>Para vos</h2></div><div class="empty">Contanos qué días y horarios podés jugar en <a href="#perfil">Mi perfil</a> y acá te juntamos las búsquedas que te quedan bien.</div>';
+  const ids=new Set(),cards=paraMi().map(l=>cardLugar(l,ids));resolver([...ids]);
+  return '<div class="bar"><h2>Para vos</h2><span class="hint">Búsquedas con lugar en los días y horarios que marcaste como disponibles.</span></div>'+
+    (cards.length?'<div class="list">'+cards.join('')+'</div>':'<div class="empty">Ahora no hay búsquedas en tus horarios. Cuando aparezca una, la vas a ver acá con el aviso en la pestaña.</div>');
+}
+/* avisos: lo nuevo desde la última vez que miraste "Para vos" */
+const LS='tp-vistos';
+function vistos(){try{return new Set(JSON.parse(localStorage.getItem(LS)||'[]'))}catch(e){return new Set()}}
+function marcarVistos(){try{localStorage.setItem(LS,JSON.stringify(paraMi().map(l=>l.key)))}catch(e){}}
+let avisadas=null;
+function avisar(){
+  if(me){const n=pedidosPend(),e=$('#pedidos');e.hidden=!n||view==='faltan';e.querySelector('span').textContent=n===1?'Tenés 1 pedido para confirmar en tus búsquedas.':'Tenés '+n+' pedidos para confirmar en tus búsquedas.';$('#nFaltan').textContent=$('#nFaltan').textContent;}
+  const nuevas=paraMi().filter(l=>!vistos().has(l.key));
+  const b=$('#nPara');b.textContent=nuevas.length;b.hidden=!nuevas.length;
+  if(avisadas===null){avisadas=new Set(nuevas.map(l=>l.key));if(nuevas.length&&view!=='paravos')banner(nuevas.length);return}
+  const fresh=nuevas.filter(l=>!avisadas.has(l.key));fresh.forEach(l=>avisadas.add(l.key));
+  if(fresh.length&&view!=='paravos')banner(fresh.length);
+}
+function banner(n){const e=$('#aviso');e.querySelector('span').textContent=n===1?'Hay 1 búsqueda nueva en tus días disponibles.':'Hay '+n+' búsquedas nuevas en tus días disponibles.';e.hidden=false}
+async function copiarAviso(key){
+  const l=abiertas().find(x=>x.key===key);if(!l)return;const c=cupos(l,anotadas(key));
+  const falta=[c.d&&faltaTxt(c.d,'drive'),c.r&&faltaTxt(c.r,'reves'),c.i&&faltaTxt(c.i,'indistinto')].filter(Boolean).join(', ');
+  const t='🎾 '+(falta||'Busco gente')+' · '+fFecha(l.fecha)+' '+l.hora+' · '+l.club+(l.zona?' ('+l.zona+')':'')+' · '+l.formato+(l.cat?' '+l.cat:'')+(l.nota?'\n'+l.nota:'')+'\nAnotate en Comodín 🙌\n'+location.origin+location.pathname;
+  try{await navigator.clipboard.writeText(t);toast('Aviso copiado, pegalo en el grupo')}catch(e){toast('No se pudo copiar')}
+}
+
+function vFijos(){
+  let all=[];
+  for(const [own,d] of Object.entries(S.turnos))for(const t of (d.items||[]))all.push({...t,own});
+  const txt=ui.fTxt.toLowerCase();
+  all=all.filter(t=>(ui.fDia===''||String(t.dia)===ui.fDia)&&(!ui.fFor||t.formato===ui.fFor)&&(!ui.fClub||t.club===ui.fClub)&&(!txt||(t.club+' '+(t.zona||'')+' '+(t.cat||'')).toLowerCase().includes(txt)));
+  resolver([...new Set(all.map(t=>t.own))]);
+  let html='';
+  for(const d of ORDEN){
+    const ts=all.filter(t=>t.dia==d).sort((a,b)=>a.hora.localeCompare(b.hora));
+    if(!ts.length)continue;
+    html+='<div class="day">'+DIAS[d]+'</div><div class="list">'+ts.map(t=>{
+      const wa=waLink(S.perfiles[t.own]?.wa),mio=t.own===me;
+      return '<article class="card"><div class="time"><div class="big">'+esc(t.hora)+'</div><small>'+esc(durTxt(t.dur))+'</small></div>'+
+      '<h3>'+esc(t.club)+mapa(t)+'</h3><div class="meta">'+esc(t.zona||'')+(t.zona?' · ':'')+esc(t.canchas)+' cancha'+(t.canchas>1?'s':'')+' · '+esc(mio?'tu turno':'de '+nombre(t.own))+'</div>'+
+      '<div class="chips"><span class="chip">'+esc(t.formato)+'</span>'+(t.cat?'<span class="chip">'+esc(t.cat)+'</span>':'')+'</div>'+
+      (t.nota?'<div class="who">“'+esc(t.nota)+'”</div>':'')+
+      (!mio&&wa?'<div class="acts"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">Quiero sumarme · WhatsApp</a></div>':'')+'</article>'}).join('')+'</div>';
+  }
+  const opt=(v,l,s)=>'<option value="'+v+'"'+(s===v?' selected':'')+'>'+l+'</option>';
+  return '<div class="bar"><h2>Turnos fijos públicos</h2><span class="hint" style="flex-basis:100%">Turnos abiertos a quien quiera sumarse cuando haya lugar. Los privados no aparecen acá.</span>'+
+    '<select id="fDia" aria-label="Día">'+opt('','Todos los días',ui.fDia)+ORDEN.map(d=>opt(String(d),DIAS[d],ui.fDia)).join('')+'</select>'+
+    '<select id="fFor" aria-label="Tipo">'+opt('','Todos los tipos',ui.fFor)+['Femenino','Mixto','Masculino'].map(f=>opt(f,f,ui.fFor)).join('')+'</select>'+
+    '<select id="fClub" aria-label="Club">'+opt('','Todos los clubes',ui.fClub)+[...new Set(clubes().map(c=>c.n))].map(n=>'<option value="'+esc(n)+'"'+(ui.fClub===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
+    '<input id="fTxt" placeholder="Buscar zona o categoría" value="'+esc(ui.fTxt)+'"></div>'+
+    (html||'<div class="empty">No hay turnos públicos con ese filtro todavía.</div>');
+}
+
+function clubCampos(t){
+  const cs=clubes(),cur=t.club?t.club+'|'+(t.zona||''):'';
+  const enLista=!cur||cs.some(c=>c.n+'|'+c.z===cur),otra=!enLista;
+  return '<label class="w">Club / cancha<select name="clubSel" id="clubSel">'+(cur?'':'<option value="" selected disabled>Elegí el club</option>')+
+    cs.map(c=>'<option value="'+esc(c.n+'|'+c.z)+'"'+(c.n+'|'+c.z===cur?' selected':'')+'>'+esc(c.n+' — '+c.z)+'</option>').join('')+
+    '<option value="__otra"'+(otra?' selected':'')+'>+ Otra cancha (no está en la lista)</option></select></label>'+
+    '<div class="otra" id="otraClub"'+(otra?'':' hidden')+'><label>Nombre del club<input name="club" maxlength="60" value="'+esc(otra?t.club:'')+'" placeholder="Ej: La Metro Padel"></label>'+
+    '<label>Localidad<input name="zona" maxlength="40" value="'+esc(otra?t.zona||'':'')+'" placeholder="Ej: Moreno"></label><label style="grid-column:1/-1">Link de Google Maps (opcional)<input name="mapsurl" inputmode="url" maxlength="200" placeholder="Pegá el link de Compartir de Google Maps"></label><span class="hint" style="grid-column:1/-1">Se suma a la lista para que la puedan elegir todos.</span></div>';
+}
+function formTurno(t){
+  t=t||{dia:2,hora:'19:00',dur:90,canchas:1,formato:'Femenino',vis:'publico'};
+  const o=(v,l,s)=>'<option value="'+v+'"'+(String(s)===String(v)?' selected':'')+'>'+l+'</option>';
+  return '<form class="f" id="fT"><h3>'+(ui.editId?'Editar turno':'Cargar un turno fijo')+'</h3>'+
+  clubCampos(t)+
+  '<label>Día<select name="dia">'+ORDEN.map(d=>o(d,DIAS[d],t.dia)).join('')+'</select></label>'+
+  '<label>Hora<input name="hora" type="time" required value="'+esc(t.hora)+'"></label>'+
+  '<label>Duración<select name="dur">'+[60,90,120,150,180].map(m=>o(m,durTxt(m),t.dur)).join('')+'</select></label>'+
+  '<label>Canchas<select name="canchas">'+o(1,'1 cancha (4 personas)',t.canchas)+o(2,'2 canchas (8 personas)',t.canchas)+o(3,'3 canchas (12 personas)',t.canchas)+'</select></label>'+
+  '<label>Tipo<select name="formato">'+['Femenino','Mixto','Masculino'].map(f=>o(f,f,t.formato)).join('')+'</select></label>'+
+  '<label class="w">Categoría'+catSel(CATS_T,t.cat||'',false,'Todas las categorías')+'</label>'+
+  '<div class="seg"><label><input type="radio" name="vis" value="publico"'+(t.vis!=='privado'?' checked':'')+'> Público · cualquiera lo ve y puede pedir sumarse</label>'+
+  '<label><input type="radio" name="vis" value="privado"'+(t.vis==='privado'?' checked':'')+'> Privado · es con mi grupo, solo lo veo yo</label></div>'+
+  '<label class="w">Nota (opcional)<input name="nota" maxlength="120" value="'+esc(t.nota||'')+'" placeholder="Ej: nivel parejo, pelotas las pone el club"></label>'+
+  '<div class="acts" style="margin:0"><button class="pri">'+(ui.editId?'Guardar cambios':'Agregar turno')+'</button>'+(ui.editId?'<button type="button" class="sec" data-a="cancelEdit">Cancelar</button>':'')+'</div></form>';
+}
+
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function libres(t,ab){return proximas(+t.dia,9).filter(f=>!ab.some(l=>l.fecha===f))}
+function calendario(t,ab){
+  const lib=libres(t,ab);if(!ui.calSel||!lib.includes(ui.calSel))ui.calSel=lib[0]||'';
+  const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+ui.calMes);
+  const y=base.getFullYear(),m=base.getMonth(),h=hoy();
+  const off=(new Date(y,m,1).getDay()+6)%7,dias=new Date(y,m+1,0).getDate();
+  let c='';for(let i=0;i<off;i++)c+='<span></span>';
+  for(let d=1;d<=dias;d++){const f=y+'-'+pad(m+1)+'-'+pad(d),dt=new Date(y,m,d);
+    const pub=ab.some(l=>l.fecha===f),ok=lib.includes(f),cls=(dt.getDay()==t.dia?(f<h?'pas':pub?'pub':ok?'ok':'dia'):'')+(f===ui.calSel?' sel':'')+(f===h?' hoy':'');
+    c+=ok?'<button type="button" class="'+cls+'" data-a="calDia" data-f="'+f+'" aria-label="'+esc(fFecha(f))+'">'+d+'</button>':'<span class="'+cls+'"'+(pub?' title="Ya publicada"':'')+'>'+d+'</span>'}
+  return '<div class="cal"><div class="calh"><button type="button" class="sec" data-a="calMes" data-d="-1"'+(ui.calMes<=0?' disabled':'')+' aria-label="Mes anterior">‹</button><strong>'+MESES[m]+' '+y+'</strong><button type="button" class="sec" data-a="calMes" data-d="1"'+(ui.calMes>=2?' disabled':'')+' aria-label="Mes siguiente">›</button></div>'+
+    '<div class="calg">'+['L','M','M','J','V','S','D'].map((x,i)=>'<b'+((i+1)%7==t.dia?' class="dia"':'')+'>'+x+'</b>').join('')+c+'</div>'+
+    '<input type="hidden" id="pFecha" value="'+esc(ui.calSel)+'"><div class="hint" id="calTxt">'+(ui.calSel?'Elegiste: <strong>'+esc(fFecha(ui.calSel))+'</strong>':'No hay fechas libres para este turno')+'</div>'+
+    '<div class="hint">Los '+DIAS[t.dia].toLowerCase()+(t.dia==0||t.dia==6?'s':'')+' están pintados en azul; los de borde amarillo ya tienen búsqueda publicada.</div></div>';
+}
+function vMios(){
+  const pub=misPub().map(t=>({...t,vis:'publico'})),pri=S.priv.map(t=>({...t,vis:'privado'}));
+  const all=[...pub,...pri].sort((a,b)=>(ORDEN.indexOf(+a.dia)-ORDEN.indexOf(+b.dia))||a.hora.localeCompare(b.hora));
+  const edit=ui.editId?all.find(t=>t.id===ui.editId):null;
+  const abiertas=misLug().filter(l=>!l.cerrado&&l.fecha>=hoy());
+  const cards=all.map(t=>{
+    const ab=abiertas.filter(l=>l.turnoId===t.id);
+    let panel='';
+    if(ui.falta===t.id){
+      panel='<div class="panel"><strong>¿Para qué fecha te falta gente?</strong>'+calendario(t,ab)+
+      '<div class="trio">'+[['pD','Drive'],['pR','Revés'],['pI','Cualquiera']].map(([id,lb],k)=>'<label>'+lb+'<select id="'+id+'">'+[...Array(t.canchas*4+1)].map((_,i)=>'<option value="'+i+'"'+''+'>'+i+'</option>').join('')+'</select></label>').join('')+'</div>'+
+      '<span class="hint">Pueden faltar hasta '+(t.canchas*4)+' en total ('+t.canchas+' cancha'+(t.canchas>1?'s':'')+').</span>'+
+      '<input id="pNota" maxlength="120" placeholder="Nota (opcional): ej. buscamos drive">'+
+      '<div class="acts" style="margin:0"><button class="pri" id="pPub" disabled data-a="publicar" data-id="'+esc(t.id)+'">Publicar en “Falta gente”</button><button class="sec" data-a="cancelFalta">Cancelar</button></div></div>';
+    }
+    const borrar=ui.borrar===t.id?'<span class="hint">¿Seguro?</span><button class="dan" data-a="borrarSi" data-id="'+esc(t.id)+'">Sí, borrar</button><button class="sec" data-a="borrarNo">No</button>':'<button class="dan" data-a="borrar" data-id="'+esc(t.id)+'">Borrar</button>';
+    return '<article class="card"><div class="time"><div class="big">'+esc(t.hora)+'</div><small>'+esc(DIAS[t.dia])+'</small></div>'+
+    '<h3>'+esc(t.club)+mapa(t)+'</h3><div class="meta">'+esc(t.zona||'')+(t.zona?' · ':'')+esc(durTxt(t.dur))+' · '+esc(t.canchas)+' cancha'+(t.canchas>1?'s':'')+'</div>'+
+    '<div class="chips"><span class="chip '+(t.vis==='privado'?'priv':'')+'">'+(t.vis==='privado'?'Privado':'Público')+'</span><span class="chip">'+esc(t.formato)+'</span>'+(t.cat?'<span class="chip">'+esc(t.cat)+'</span>':'')+
+    ab.map(l=>'<span class="chip hot">Buscando '+esc(fFecha(l.fecha))+'</span>').join('')+'</div>'+
+    '<div class="acts">'+(t.vis==='privado'?'<span class="hint" style="flex-basis:100%">Es privado: para buscar gente en “Falta gente”, editalo y pasalo a público.</span>':'<button class="pri" data-a="falta" data-id="'+esc(t.id)+'">Me falta gente</button>')+'<button class="sec" data-a="editar" data-id="'+esc(t.id)+'">Editar</button>'+borrar+'</div>'+panel+'</article>';
+  });
+  return '<div class="bar"><h2>Mis turnos fijos</h2></div>'+formTurno(edit)+
+    (cards.length?'<div class="list">'+cards.join('')+'</div>':'<div class="empty">Todavía no cargaste turnos. Empezá con el formulario de arriba.</div>');
+}
+
+function vPerfil(){
+  const p=S.perfiles[me]||{};
+  return '<form class="f" id="fP"><h3>Mi perfil</h3><p class="hint" style="grid-column:1/-1;margin:0">Así te ven los demás en el tablero. Para anotarte en un turno necesitás completar nombre, género, categoría y WhatsApp: así quien publica sabe quién se suma y puede escribirte.</p>'+(me&&!perfilOk(me)?'<div class="aviso" style="grid-column:1/-1">Completá tu perfil para poder anotarte en los turnos.</div>':'')+
+  '<label>Cómo te llamamos<input name="apodo" required maxlength="30" value="'+esc(p.apodo||nomGoogle)+'" placeholder="Tu nombre o apodo"></label>'+
+  '<label>Género<select name="genero" required>'+[['','Elegí'],['Mujer','Mujer'],['Hombre','Hombre']].map(([v,l])=>'<option value="'+v+'"'+((p.genero||'')===v?' selected':'')+(v?'':' disabled')+'>'+l+'</option>').join('')+'</select></label>'+
+  '<label>Tu categoría'+catSel(CATS,p.cat||'',true,'Elegí')+'</label>'+
+  '<label>Juego de<select name="pos">'+[['indistinto','Las dos (indistinto)'],['drive','Drive'],['reves','Revés']].map(([v,l])=>'<option value="'+v+'"'+((p.pos||'indistinto')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+  '<div class="w" style="grid-column:1/-1"><strong>Turnos que te interesan</strong><div class="hint">Si no marcás ninguno, te mostramos todos.</div></div>'+
+  '<div class="seg">'+['Femenino','Mixto','Masculino'].map(f=>'<label><input type="checkbox" name="tipos" value="'+f+'"'+(((p.tipos||(p.tipo?[p.tipo]:[])).includes(f))?' checked':'')+'> '+f+'</label>').join('')+'</div>'+
+  '<div class="w" style="grid-column:1/-1"><strong>¿Cuándo podés jugar?</strong><div class="hint">Marcá tus días y horarios. Las búsquedas que coincidan te aparecen en “Para vos” con aviso.</div></div>'+
+  '<div class="grid"><span></span>'+FRANJAS.map(f=>'<span class="h">'+f[1]+'<br>'+f[2]+'</span>').join('')+
+  ORDEN.map(d=>'<span>'+DIAS[d]+'</span>'+FRANJAS.map(f=>'<label aria-label="'+DIAS[d]+' '+f[1]+'"><input type="checkbox" name="disp" value="'+d+'-'+f[0]+'"'+((p.disp||[]).includes(d+'-'+f[0])?' checked':'')+'></label>').join('')).join('')+'</div>'+
+  '<label class="w">WhatsApp (con código de país)<input name="wa" required pattern="[+0-9 ()-]{8,20}" inputmode="tel" maxlength="20" value="'+esc(p.wa||'')+'" placeholder="Ej: 5491123456789"></label>'+
+  '<div class="acts" style="margin:0"><button class="pri">Guardar perfil</button></div></form>';
+}
+
+function render(){
+  if(!ready)return;
+  const h=hoy();let n=0;
+  for(const d of Object.values(S.lugares))for(const l of (d.items||[]))if(!l.cerrado&&l.fecha>=h)n++;
+  $('#nFaltan').textContent=n;
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const act=document.activeElement,fid=act&&act.id,pos=act&&act.selectionStart;
+  const keep={};['pD','pR','pI','pNota'].forEach(i=>{const e=$('#'+i);if(e)keep[i]=e.value});
+  if(view==='mios'&&$('#fT')&&$('#fT').contains(act))return; // no pisar lo que se está escribiendo
+  if(view==='perfil'&&$('#fP')&&$('#fP').contains(act))return;
+  $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():vFaltan();
+  avisar();
+  for(const [i,v] of Object.entries(keep)){const e=$('#'+i);if(e)e.value=v}
+  if($('#pPub'))$('#pPub').disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1;
+  if(fid&&$('#'+fid)){const e=$('#'+fid);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
+}
+
+/* ---------- escrituras ---------- */
+let ocupado=false;
+async function guardar(path,data,ok){
+  if(lectura){toast('Necesitás que te inviten con tu mail para poder guardar');return}
+  if(ocupado)return;ocupado=true;
+  try{await db.doc(path).set(data);ok&&toast(ok)}catch(e){toast('No se pudo guardar. Revisá tu conexión e intentá de nuevo.')}
+  ocupado=false;
+}
+const savePub=items=>guardar('turnos/'+me,{items});
+const savePriv=items=>guardar('privados/'+me,{items});
+
+const track=(e,p)=>{try{window.TPBackend&&TPBackend.log(e,p)}catch(_){}};
+async function guardarTurno(f){
+  const fd=new FormData(f);
+  const sel=fd.get('clubSel')||'';let club,zona;
+  if(sel==='__otra'){club=(fd.get('club')||'').trim();zona=(fd.get('zona')||'').trim();
+    if(!club||!zona){toast('Completá el nombre del club y la localidad');return}
+    if(!clubes().some(c=>norm(c.n+c.z)===norm(club+zona))){const mis=(S.clubes[me]?.items||[]).slice();const u=(fd.get('mapsurl')||'').trim();mis.push({n:club,z:zona,u:/^https:\/\//.test(u)?u:''});await guardar('clubes/'+me,{items:mis})}
+  }else if(sel){[club,zona]=sel.split('|')}else{toast('Elegí el club');return}
+  const t={id:ui.editId||nid(),club,zona,dia:+fd.get('dia'),hora:fd.get('hora'),dur:+fd.get('dur'),canchas:+fd.get('canchas'),formato:fd.get('formato'),cat:fd.get('cat').trim(),nota:fd.get('nota').trim()};
+  const vis=fd.get('vis');
+  let pub=misPub().filter(x=>x.id!==t.id),pri=S.priv.filter(x=>x.id!==t.id);
+  const enPub=misPub().length!==pub.length,enPri=S.priv.length!==pri.length;
+  if(vis==='publico')pub.push(t);else pri.push(t);
+  if(vis==='publico'||enPub)await savePub(pub);
+  if(vis==='privado'||enPri)await savePriv(pri);
+  track(ui.editId?'turno_editado':'turno_creado',{tipo:t.formato,visibilidad:vis});
+  toast(ui.editId?'Turno actualizado':'Turno agregado');
+  ui.editId=null;document.activeElement?.blur();render();
+}
+async function borrarTurno(id){
+  if(misPub().some(t=>t.id===id))await savePub(misPub().filter(t=>t.id!==id));
+  else await savePriv(S.priv.filter(t=>t.id!==id));
+  ui.borrar=null;toast('Turno borrado');
+}
+async function publicarFalta(id){
+  const t=misPub().find(x=>x.id===id);if(!t){toast('Solo los turnos públicos se pueden publicar en “Falta gente”');return}
+  const fd=+$('#pD').value,fr=+$('#pR').value,fi=+$('#pI').value,tot=fd+fr+fi;
+  if(tot<1){toast('Indicá cuántas faltan');return}
+  const fecha=$('#pFecha').value;
+  if(!fecha||misLug().some(x=>x.turnoId===t.id&&x.fecha===fecha&&!x.cerrado)){toast('Ya publicaste una búsqueda para ese turno en esa fecha');return}
+  if(tot>t.canchas*4){toast('Son más personas de las que entran en '+t.canchas+' cancha'+(t.canchas>1?'s':''));return}
+  const l={id:nid(),turnoId:t.id,club:t.club,zona:t.zona,hora:t.hora,dur:t.dur,canchas:t.canchas,formato:t.formato,cat:t.cat,fecha:$('#pFecha').value,faltan:tot,fd,fr,fi,nota:$('#pNota').value.trim().slice(0,120)};
+  const items=misLug().filter(x=>x.fecha>=hoy());items.push(l);
+  track('busqueda_publicada',{faltan:l.faltan,tipo:l.formato,club:l.club});
+  ui.falta=null;await guardar('lugares/'+me,{items},'¡Publicado! Ya aparece en “Falta gente”');
+  location.hash='faltan';
+}
+async function cerrar(id){
+  track('busqueda_cerrada');
+  const items=misLug().filter(x=>x.fecha>=hoy()).map(x=>x.id===id?{...x,cerrado:true}:x);
+  await guardar('lugares/'+me,{items},'Búsqueda cerrada');
+}
+async function decidir(id,u,okv){
+  track(okv?'pedido_aceptado':'pedido_rechazado');
+  const items=misLug().filter(x=>x.fecha>=hoy()).map(x=>{if(x.id!==id)return x;const ok={...(x.ok||{})},rech={...(x.rech||{})};
+    if(okv){ok[u]=true;delete rech[u]}else{rech[u]=true;delete ok[u]}return {...x,ok,rech}});
+  await guardar('lugares/'+me,{items},okv?'Aceptado. Avisale por WhatsApp tocando su nombre':'Pedido rechazado');
+}
+async function anotar(k,fecha,si,p){
+  if(si&&!perfilOk(me)){toast('Completá tu perfil para anotarte');location.hash='perfil';return}
+  const items={};const h=hoy();
+  for(const [kk,v] of Object.entries(misAnot()))if((anotFecha(v)||'')>=h)items[kk]=v;
+  if(si)items[k]={f:fecha,p:p||'indistinto'};else delete items[k];
+  track(si?'pedido_enviado':'pedido_cancelado',{posicion:p||''});
+  await guardar('anot/'+me,{items},si?'Pedido enviado. Avisale por WhatsApp para que te confirme':'Te bajaste del turno');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a==='falta'){ui.falta=id;ui.calMes=0;ui.calSel='';render()}
+  else if(a==='calMes'){ui.calMes=Math.max(0,Math.min(2,ui.calMes+(+b.dataset.d)));render()}
+  else if(a==='calDia'){ui.calSel=b.dataset.f;$('#pFecha').value=ui.calSel;document.querySelectorAll('.calg .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#calTxt').innerHTML='Elegiste: <strong>'+esc(fFecha(ui.calSel))+'</strong>'}
+  else if(a==='cancelFalta'){ui.falta=null;render()}
+  else if(a==='publicar')publicarFalta(id);
+  else if(a==='editar'){ui.editId=id;render();scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='cancelEdit'){ui.editId=null;document.activeElement?.blur();render()}
+  else if(a==='borrar'){ui.borrar=id;render()}
+  else if(a==='borrarNo'){ui.borrar=null;render()}
+  else if(a==='borrarSi')borrarTurno(id);
+  else if(a==='cerrar')cerrar(id);
+  else if(a==='anoto')anotar(b.dataset.k,b.dataset.f,true,b.dataset.p);
+  else if(a==='salir'){TPBackend.logout().then(()=>location.reload())}
+  else if(a==='login')entrar();
+  else if(a==='copiar')copiarAviso(b.dataset.k);
+  else if(a==='aprobar')decidir(id,b.dataset.u,true);
+  else if(a==='rechazar')decidir(id,b.dataset.u,false);
+  else if(a==='bajo')anotar(b.dataset.k,'',false);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='fT')guardarTurno(e.target);
+  if(e.target.id==='fP'){const fd=new FormData(e.target);track('perfil_guardado');guardar('perfiles/'+me,{apodo:fd.get('apodo').trim(),genero:fd.get('genero'),cat:fd.get('cat').trim(),wa:fd.get('wa').trim(),pos:fd.get('pos'),tipos:fd.getAll('tipos'),tipo:'',disp:fd.getAll('disp')},'Perfil guardado').then(()=>{document.activeElement?.blur();render()})}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='fTxt'){ui.fTxt=e.target.value;render()}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='fDia'){ui.fDia=e.target.value;render()}
+  if(e.target.id==='fFor'){ui.fFor=e.target.value;render()}
+  if(['pD','pR','pI'].includes(e.target.id)){const b=$('#pPub');if(b)b.disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1}
+  if(e.target.id==='fClub'){ui.fClub=e.target.value;render()}
+  if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden)o.querySelector('input').focus()}
+});
+function ruta(){if(!lectura)$('#aviso').hidden=true;const h=location.hash.slice(1);view=['faltan','paravos','fijos','mios','perfil'].includes(h)?h:'faltan';ui.falta=null;ui.borrar=null;render()}
+addEventListener('hashchange',ruta);
+document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===(location.hash.slice(1)||'faltan'))a.setAttribute('aria-current','page')});
+
+/* ---------- arranque ---------- */
+const enApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent);
+function pantallaLogin(err){
+  $('#app').innerHTML='<div class="login"><h2>Entrá a Comodín</h2><p>Usamos tu cuenta de Google solo para saber quién sos. No publicamos nada en tu nombre.</p>'+
+    (enApp?'<div class="aviso">Estás dentro de WhatsApp u otra app, y Google no deja iniciar sesión desde ahí. Tocá los tres puntitos (⋮) o el ícono de compartir y elegí <strong>Abrir en el navegador</strong> (Chrome o Safari).</div><button class="sec" data-a="copiarLink">Copiar link</button>':'')+
+    '<button class="pri google" data-a="login"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</button>'+
+    (err?'<p class="hint">'+esc(err)+'</p>':'')+'</div>';
+}
+async function entrar(){try{await TPBackend.login()}catch(e){pantallaLogin('No se pudo iniciar sesión ('+(e.code||e.message)+'). Probá de nuevo.')}}
+document.addEventListener('click',async e=>{if(e.target.closest('[data-a=copiarLink]')){try{await navigator.clipboard.writeText(location.href);toast('Link copiado. Pegalo en Chrome o Safari')}catch(_){toast(location.href)}}});
+let arrancado=false;
+function arrancar(){
+  if(arrancado)return;arrancado=true;
+  db=TPBackend.db;
+  const timer=setTimeout(()=>{if(!ready)status('Está tardando en conectar… Revisá tu conexión a internet.')},10000);
+  const pend=new Set(['turnos','lugares','anot','perfiles','clubes','priv']);
+  const listo=k=>{pend.delete(k);if(!pend.size&&!ready){ready=true;clearTimeout(timer);ruta()}else render()};
+  for(const k of ['turnos','lugares','anot','perfiles','clubes']){
+    db.collection(k).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[k]=o;listo(k)},()=>listo(k));
+  }
+  db.doc('privados/'+me).onSnapshot(s=>{S.priv=s.exists?(s.data().items||[]):[];listo('priv')},()=>listo('priv'));
+}
+(function(){
+  if(window.TP_PREFIJO){$('#prueba').hidden=false;document.title='[Prueba] '+document.title}
+  if(!window.TPBackend||!window.FIREBASE_CONFIG){status('Falta la configuración de Firebase.');return}
+  try{TPBackend.init(window.FIREBASE_CONFIG,window.TP_PREFIJO||'')}catch(e){status('No se pudo iniciar la app: '+e.message);return}
+  TPBackend.onUser(u=>{
+    if(!u){if(arrancado){location.reload();return}$('#yo').hidden=true;pantallaLogin();return}
+    if(me&&me!==u.uid){location.reload();return}
+    me=u.uid;nomGoogle=(u.displayName||'').split(' ')[0];
+    $('#yoNom').textContent=u.displayName||u.email||'';$('#yo').hidden=false;
+    if(!arrancado){track('login');status('Cargando turnos…');arrancar()}
+  });
+})();
+
+}
+</script>
+</body>
+</html>

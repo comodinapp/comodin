@@ -39,6 +39,7 @@ header .wrap{display:flex;gap:16px;align-items:center;padding-block:22px 18px}
 header h1{font-size:clamp(34px,7vw,48px)}
 header p{margin:6px 0 0;color:#d9e5ff;max-width:46ch;font-size:15px}
 header .yo{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:14px;color:#d9e5ff}header .yo[hidden]{display:none}.salir{min-height:32px;padding:0 12px;background:#ffffff26;color:#fff;font-size:14px}
+.prueba{background:repeating-linear-gradient(45deg,#d4f24a 0 14px,#c4e23a 14px 28px);color:#0d1b33;font-weight:700;text-align:center;padding:8px 12px;font-size:14px}.prueba[hidden]{display:none}
 header svg{flex:none;width:clamp(84px,18vw,150px);height:auto}
 nav{background:var(--courtd);position:sticky;top:0;z-index:5}
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
@@ -47,6 +48,7 @@ nav a[aria-current=page]{background:var(--ball);color:#0d1b33}
 nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:9px;background:#ffffff30;font-size:12px;text-align:center}
 nav a[aria-current=page] .n{background:#0d1b3322}
 </style>
+<div class="prueba" id="prueba" hidden>Versión de prueba: los datos que cargues acá no aparecen en la app real.</div>
 <header><div class="wrap">
   <div style="flex:1">
     <h1>Comodín</h1>
@@ -560,8 +562,9 @@ function arrancar(){
   db.doc('privados/'+me).onSnapshot(s=>{S.priv=s.exists?(s.data().items||[]):[];listo('priv')},()=>listo('priv'));
 }
 (function(){
+  if(window.TP_PREFIJO){$('#prueba').hidden=false;document.title='[Prueba] '+document.title}
   if(!window.TPBackend||!window.FIREBASE_CONFIG){status('Falta la configuración de Firebase.');return}
-  try{TPBackend.init(window.FIREBASE_CONFIG)}catch(e){status('No se pudo iniciar la app: '+e.message);return}
+  try{TPBackend.init(window.FIREBASE_CONFIG,window.TP_PREFIJO||'')}catch(e){status('No se pudo iniciar la app: '+e.message);return}
   TPBackend.onUser(u=>{
     if(!u){if(arrancado){location.reload();return}$('#yo').hidden=true;pantallaLogin();return}
     if(me&&me!==u.uid){location.reload();return}

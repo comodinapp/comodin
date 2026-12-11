@@ -18,3 +18,8 @@
 npm install
 npx esbuild src/backend.js --bundle --minify --format=iife --target=es2019 --outfile=backend.js
 ```
+
+## Versión online y versión de prueba
+- **Online:** https://comodinapp.github.io/comodin/, la raíz del repo.
+- **Prueba:** https://comodinapp.github.io/comodin/prueba/, la carpeta `prueba/`. Usa colecciones con el prefijo `prueba_` en el mismo proyecto de Firebase y no registra métricas.
+- **Para pasar un cambio a online:** se prueba primero en `prueba/` y, cuando está aprobado, se copia `prueba/index.html` a la raíz.
