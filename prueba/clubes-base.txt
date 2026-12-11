@@ -1,0 +1,88 @@
+Castelar|Búfalo Paddle Courts|Hipólito Bouchard 1731
+Castelar|Castelar Tenis y Pádel|Gral. Munilla 2153
+Castelar|The Padel Club Castelar|Salvador Curutchet 3000
+El Palomar|Sport Padel|Ing. Guillermo Marconi 1624
+El Palomar|Vilanova Padel|Cacique Coliqueo 1041
+Francisco Álvarez|Back to Padel Social Club|Jacinto Verdaguer 1033
+Francisco Álvarez|El Corralón FP|Semana de Mayo 1035
+Francisco Álvarez|Le Club Padel|Av. Gral. San Martín 7300
+General Rodríguez|3+1 Padel|Caporale 251
+General Rodríguez|Belgrano Padel|Belgrano 463
+General Rodríguez|El Predio|Colectora Sur Acceso Oeste y Los Granados
+General Rodríguez|Gambeteando Pádel y Fútbol|Acceso Oeste
+General Rodríguez|Gioco Padel Club|Carola Lorenzini|https://maps.app.goo.gl/GBiPET5zFdthiVt58
+General Rodríguez|Inicio Padel|
+General Rodríguez|Padel PAC|French 983
+General Rodríguez|Pampa|Ruta 28 km 1
+General Rodríguez|Renato Padel|Pres. Arturo Frondizi 350
+General Rodríguez|Ventaja Padel|Francisco Muñoz 1766
+Haedo|Ultimate Padel|Dr. Luis Güemes 369
+Ituzaingó|Arena Padel Barcala|Av. Pres. Perón 7243
+Ituzaingó|BON Padel Parque Leloir|Cerrito 1107
+Ituzaingó|Club Leloir Tenis|La Coyunda 2324
+Ituzaingó|Club West Open|Bacacay 1102
+Ituzaingó|Complejo Solana|Las Tacuaras 2975
+Ituzaingó|De Tako Fútbol Padel Club|Gral. José María Paz 214
+Ituzaingó|El Palmar|Av. Rivadavia 23332
+Ituzaingó|Lasaigues Padel Leloir|De la Tradición 2042
+Ituzaingó|Los Álamos|Laprida 442
+Ituzaingó|Pádel Cariló|Gral. Pinto 2585
+Ituzaingó|Padel Inn|Manuel Acevedo 47
+Ituzaingó|Pádel La Casona|Cuyo 117
+Ituzaingó|Pasing|Cnel. Rafael Hortiguera 1568
+Ituzaingó|Peak Padel|Colectora Sur Acceso Oeste 6828
+Ituzaingó|Samaa Pádel|Av. Rivadavia 22800
+Ituzaingó|Shangrilá|
+La Reja|Aleph Sport|Reverendo Padre Fahy 1635
+La Reja|Club de Pádel Dos Leones|Belisario Roldán 1600
+La Reja|Gioco|
+La Reja|Shark Padel Club|Azteca 1575
+La Reja|TigerPadel La Reja|Colectora Gaona km 41
+Luján|Ac Padel Club|Sta. Elena 998
+Luján|Álamos Padel Club|Leopoldo Lugones
+Luján|Drop Pádel Club|San Roque 961
+Luján|Elite Padel|Las Acacias 520
+Luján|LTC Padel|Colón 550
+Luján|Luján Padel Center|Av. Fray Manuel de Torres 2346
+Luján|My Padel|Fray Manuel de Torres y Luis Gogna
+Luján|Paddle San Bernardo|Joaquín V. González 530
+Luján|Padel Club Ferro|Hipólito Yrigoyen 1200
+Luján|Padel La Paleta|Adolfo Alsina 2761
+Luján|Panamá Padel|Caseros 1519
+Luján|Rebote Padel|
+Luján|Shad Padel|Fray Manuel de Torres 2208
+Luján|Z Pádel|Los 33 Orientales 110
+Merlo|Bosques Centro de Pádel|Osorio 1481
+Merlo|El Descuelgue Padel|Ayacucho 725
+Merlo|El Encuentro|Tonelero 650
+Merlo|El Viejo Molino|9 de Julio 639
+Merlo|Genesis Padel|Ángel Vicente Peñaloza 3485
+Merlo|La Cantera|Av. de la Unión 1825
+Merlo|Lucky Pádel|París 1288
+Merlo|Nuevo Oasis Fútbol y Pádel|Santiago del Estero 2151
+Merlo|Oasis Padel Club|Espejo y Portela
+Merlo|Padel Falta1|Ferrari
+Merlo|Padel Krag|Empedrado 480
+Merlo|Penta Padel|Av. Patricios 6316
+Merlo|Retos Pádel|Montiel 2673
+Merlo|Yael Club|F. J. Goya 2442
+Moreno|La Plazoleta Padel|Dr. Eduardo Asconape 386
+Moreno|Las Leñas|Av. Bartolomé Mitre 2065
+Moreno|Los Pinos Paddle|Gral. Güemes 451
+Moreno|Padel HOM|Faraday 2847
+Moreno|RedFit Padel Nine|Victorica 1128
+Morón|Arena Padel|Av. Eva Perón 2270
+Morón|Bunker Padel|Carlos Pellegrini 823
+Morón|Club Padel Pro|Córdoba 849
+Morón|Complejo Boxxu|Córdoba 901
+Morón|Nivel Uno Padel|Juan José Paso 234
+Morón|Nivel Uno Padel La Casona|Int. Abel Costa 770
+Morón|The Padel LAB|Av. Rivadavia 17663
+Paso del Rey|Pádel LP Zona Oeste|Padre Varvello 4427
+Paso del Rey|Zapiola Padel|Padre Varvello 4000
+Pontevedra|PPF Arenar R21|Av. Otero 622
+San Antonio de Padua|4x4 Padel|Entre Ríos 234
+San Antonio de Padua|Aruba Fútbol y Paddle|Nobel 600
+San Antonio de Padua|PadelHaus Padua|11 de Noviembre 1055
+Trujui|Donati Padel|Ecuador 8800
+Trujui|La Sodería Pádel Club|Gral. Oribe 1302

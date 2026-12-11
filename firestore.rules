@@ -3,15 +3,23 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function logueado() { return request.auth != null; }
     function esDueno(uid) { return logueado() && request.auth.uid == uid; }
-    function compartida(col) { return col.matches('(prueba_)?(turnos|lugares|anot|perfiles|clubes)'); }
+    function compartida(col) { return col.matches('(prueba_)?(turnos|lugares|anot|perfiles|clubes|unirse)'); }
     function privada(col) { return col.matches('(prueba_)?privados'); }
+    function grupos(col) { return col.matches('(prueba_)?grupos'); }
 
-    // Compartidas: todos los logueados leen; cada uno escribe solo su documento (id = su uid).
-    // Privadas: solo su dueño. Las colecciones con "prueba_" son de la versión de prueba.
-    match /{col}/{uid} {
-      allow read: if (logueado() && compartida(col)) || (esDueno(uid) && privada(col));
-      allow write: if esDueno(uid) && (compartida(col) || privada(col))
+    match /{col}/{id} {
+      // Compartidas: leen todos los logueados; cada uno escribe solo su documento (id = su uid).
+      // Privadas: solo su dueño. Grupos: los ve el dueño y sus integrantes; los edita solo el dueño.
+      allow read: if (logueado() && compartida(col))
+                  || (esDueno(id) && privada(col))
+                  || (logueado() && grupos(col) && (resource.data.own == request.auth.uid || request.auth.uid in resource.data.miembros));
+      allow write: if esDueno(id) && (compartida(col) || privada(col))
                    && request.resource.data.size() < 200;
+      allow create, update: if logueado() && grupos(col)
+                   && request.resource.data.own == request.auth.uid
+                   && (resource == null || resource.data.own == request.auth.uid)
+                   && request.resource.data.miembros.size() < 60;
+      allow delete: if logueado() && grupos(col) && resource.data.own == request.auth.uid;
     }
   }
 }
