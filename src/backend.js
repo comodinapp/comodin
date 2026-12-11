@@ -1,0 +1,24 @@
+import {initializeApp} from 'firebase/app';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
+import {getFirestore,collection,doc,onSnapshot,setDoc} from 'firebase/firestore';
+import {getAnalytics,logEvent,isSupported} from 'firebase/analytics';
+let app,auth,fs,an=null;
+window.TPBackend={
+  init(cfg){
+    app=initializeApp(cfg);auth=getAuth(app);fs=getFirestore(app);
+    isSupported().then(ok=>{if(ok&&cfg.measurementId)an=getAnalytics(app)}).catch(()=>{});
+    getRedirectResult(auth).catch(()=>{});
+  },
+  onUser(cb){return onAuthStateChanged(auth,cb)},
+  async login(){
+    const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{await signInWithPopup(auth,p)}
+    catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await signInWithRedirect(auth,p);else if(e.code!=='auth/popup-closed-by-user')throw e}
+  },
+  logout(){return signOut(auth)},
+  db:{
+    collection:c=>({onSnapshot:(next,err)=>onSnapshot(collection(fs,c),s=>next({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err)}),
+    doc:p=>({set:d=>setDoc(doc(fs,p),d),onSnapshot:(next,err)=>onSnapshot(doc(fs,p),s=>next({exists:s.exists(),data:()=>s.data()}),err)})
+  },
+  log(ev,params){try{an&&logEvent(an,ev,params||{})}catch(e){}}
+};

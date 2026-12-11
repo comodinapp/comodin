@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logueado() { return request.auth != null; }
+    function esDueno(uid) { return logueado() && request.auth.uid == uid; }
+
+    // Colecciones compartidas: todos los usuarios logueados leen,
+    // cada uno escribe solo su propio documento (id = su uid).
+    match /{col}/{uid} {
+      allow read: if logueado() && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes'];
+      allow write: if esDueno(uid) && col in ['turnos', 'lugares', 'anot', 'perfiles', 'clubes']
+                   && request.resource.size() < 200;
+    }
+
+    // Turnos privados: solo los ve y los edita su dueño.
+    match /privados/{uid} {
+      allow read, write: if esDueno(uid);
+    }
+  }
+}
