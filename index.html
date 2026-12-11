@@ -41,12 +41,35 @@ header p{margin:6px 0 0;color:#d9e5ff;max-width:46ch;font-size:15px}
 header .yo{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:14px;color:#d9e5ff}header .yo[hidden]{display:none}.salir{min-height:32px;padding:0 12px;background:#ffffff26;color:#fff;font-size:14px}
 .prueba{background:repeating-linear-gradient(45deg,#d4f24a 0 14px,#c4e23a 14px 28px);color:#0d1b33;font-weight:700;text-align:center;padding:8px 12px;font-size:14px}.prueba[hidden]{display:none}
 header svg{flex:none;width:clamp(84px,18vw,150px);height:auto}
-nav{background:var(--courtd);position:sticky;top:0;z-index:5}
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
-nav a{flex:none;color:#d9e5ff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px}
-nav a[aria-current=page]{background:var(--ball);color:#0d1b33}
-nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:9px;background:#ffffff30;font-size:12px;text-align:center}
-nav a[aria-current=page] .n{background:#0d1b3322}
+.topbar{display:none}
+#tabs{display:flex;flex-direction:column;gap:4px}
+#tabs a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d9e5ff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;font-size:16px;min-height:44px}
+#tabs a:hover{background:#ffffff14}
+#tabs a[aria-current=page]{background:var(--ball);color:#0d1b33}
+#tabs .sep{height:1px;background:#ffffff22;margin:6px 8px}
+.n{display:inline-block;min-width:22px;padding:0 6px;border-radius:9px;background:#ffffff30;font-size:12px;text-align:center}.n[hidden]{display:none}
+#tabs a[aria-current=page] .n{background:#0d1b3322}
+.mhead{display:flex;justify-content:space-between;align-items:center;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;padding:4px 6px 14px}
+.mhead button{background:#ffffff1f;color:#fff;min-width:44px;padding:0;font-size:22px}
+@media (max-width:899px){
+  .topbar{display:flex;position:sticky;top:0;z-index:6;background:var(--courtd);color:#fff;align-items:center;gap:8px;padding:6px max(4vw,10px);font-family:"Barlow Condensed",sans-serif;font-size:22px}
+  .hamb{background:transparent;color:#fff;padding:0 10px;position:relative;display:grid;place-items:center}
+  .hamb .n{position:absolute;top:4px;right:0;background:var(--ball);color:#0d1b33;min-width:18px;font-family:Inter,sans-serif}
+  nav#menu{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);background:var(--courtd);z-index:8;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;padding:14px 12px 24px}
+  body.menu nav#menu{transform:none;box-shadow:8px 0 30px #0006}
+  .velo{position:fixed;inset:0;background:#0009;z-index:7;opacity:0;pointer-events:none;transition:opacity .2s}
+  body.menu .velo{opacity:1;pointer-events:auto}
+  body.menu{overflow:hidden}
+  header .wrap{padding-block:14px 12px}header p{display:none}
+}
+@media (min-width:900px){
+  .lay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1160px;margin:0 auto;padding-inline:max(2vw,16px)}
+  nav#menu{position:sticky;top:14px;align-self:start;margin-top:22px;background:var(--courtd);border-radius:16px;padding:10px}
+  .mhead{display:none}
+  .cont>.wrap{max-width:none;padding-inline:0}
+  .velo{display:none}
+  header .wrap{max-width:1160px;padding-inline:max(2vw,16px)}
+}
 </style>
 <div class="prueba" id="prueba" hidden>Versión de prueba: los datos que cargues acá no aparecen en la app real.</div>
 <header><div class="wrap">
@@ -64,15 +87,19 @@ nav a[aria-current=page] .n{background:#0d1b3322}
       <text x="118" y="114" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1652c4" text-anchor="end">C</text></g>
   </svg>
 </div></header>
-<nav><div class="wrap" id="tabs">
+<div class="topbar"><button type="button" class="hamb" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="n" id="nTot" hidden>0</span></button><span id="secNom">Falta gente</span></div>
+<div class="velo" id="velo"></div>
+<div class="lay"><nav id="menu" aria-label="Secciones"><div class="mhead">Comodín<button type="button" id="menuX" aria-label="Cerrar menú">×</button></div><div id="tabs">
   <a href="#faltan" data-v="faltan">Falta gente<span class="n" id="nFaltan">0</span></a>
   <a href="#paravos" data-v="paravos">Para vos<span class="n" id="nPara" hidden>0</span></a>
   <a href="#grupos" data-v="grupos">Mis grupos<span class="n" id="nGrupos" hidden>0</span></a>
+  <span class="sep"></span>
   <a href="#fijos" data-v="fijos">Turnos fijos</a>
   <a href="#jugadores" data-v="jugadores">Jugadores</a>
+  <span class="sep"></span>
   <a href="#mios" data-v="mios">Mis turnos</a>
   <a href="#perfil" data-v="perfil">Mi perfil</a>
-</div></nav>
+</div></nav><div class="cont">
 
 <style>
 main{padding-block:22px 60px}
@@ -109,7 +136,7 @@ label input,label select,label textarea,.panel select,.panel input{min-height:44
 .seg label{flex:1 1 140px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:500}
 .seg input{width:auto;min-height:0}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
-.aviso{display:block;background:var(--ball);color:#0d1b33;font-weight:600;text-decoration:none;padding:12px 16px;border-radius:12px}.aviso[hidden]{display:none}
+.aviso{display:block;margin-bottom:10px;background:var(--ball);color:#0d1b33;font-weight:600;text-decoration:none;padding:12px 16px;border-radius:12px}.aviso[hidden]{display:none}
 .grid{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
 .grid .h{font-weight:600;text-align:center;font-size:13px;color:var(--mute)}
 .grid label{display:flex;justify-content:center;align-items:center;min-height:40px;border:1px solid var(--line);border-radius:10px;font-weight:400}
@@ -151,6 +178,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:500}label.chk inpu
 </style>
 <div class="wrap" style="padding-top:14px"><a href="#paravos" id="aviso" class="aviso" hidden><span></span> Ver ahora →</a><a href="#faltan" id="pedidos" class="aviso" style="margin-top:8px" hidden><span></span> Confirmar →</a></div>
 <main class="wrap" id="app"><div class="status">Cargando…</div></main>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -586,12 +614,19 @@ async function borrarGrupoDe(t){
   try{await db.doc('grupos/'+gid).delete()}catch(e){}
 }
 
+const SECCIONES={faltan:'Falta gente',paravos:'Para vos',grupos:'Mis grupos',fijos:'Turnos fijos',jugadores:'Jugadores',mios:'Mis turnos',perfil:'Mi perfil',unirse:'Invitación'};
+function menu(abrir){document.body.classList.toggle('menu',abrir);$('#menuBtn').setAttribute('aria-expanded',abrir?'true':'false')}
+$('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+$('#menuX').addEventListener('click',()=>menu(false));$('#velo').addEventListener('click',()=>menu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',()=>menu(false)));
 function render(){
   if(!ready)return;
   const h=hoy();let n=0;
   for(const d of Object.values(S.lugares))for(const l of (d.items||[]))if(!l.cerrado&&l.fecha>=h)n++;
   $('#nFaltan').textContent=n;
   const ng=contarGrupos(),bg=$('#nGrupos');bg.textContent=ng;bg.hidden=!ng;
+  $('#secNom').textContent=SECCIONES[view]||'Comodín';
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const act=document.activeElement,fid=act&&act.id,pos=act&&act.selectionStart;
   const keep={};['pD','pR','pI','pNota'].forEach(i=>{const e=$('#'+i);if(e)keep[i]=e.value});
@@ -599,6 +634,7 @@ function render(){
   if(view==='perfil'&&$('#fP')&&$('#fP').contains(act))return;
   $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():view==='jugadores'?vJugadores():view==='grupos'?vGrupos():view==='unirse'?vUnirse():vFaltan();
   avisar();
+  {const t=(+$('#nPara').textContent||0)*(!$('#nPara').hidden)+ng,e=$('#nTot');e.textContent=t;e.hidden=!t}
   for(const [i,v] of Object.entries(keep)){const e=$('#'+i);if(e)e.value=v}
   if($('#pPub'))$('#pPub').disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1;
   if(fid&&$('#'+fid)){const e=$('#'+fid);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
