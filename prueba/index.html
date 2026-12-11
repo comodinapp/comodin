@@ -520,7 +520,7 @@ function vGrupos(){
       const t=g.turno||{};ids.add(g.own);
       const bs=busquedasG(gid,g);
       html+='<article class="card"><div class="time"><div class="big">'+esc(t.hora||'')+'</div><small>'+esc(DIAS[t.dia]||'')+'</small></div>'+
-        '<h3>'+esc(t.club||'')+(t.club?mapa(t):'')+'</h3><div class="meta">'+esc(t.zona||'')+' · grupo de '+esc(nombre(g.own))+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')</div>'+
+        '<h3>'+esc(t.club||'')+(t.club?mapa(t):'')+'</h3><div class="meta">'+esc(t.zona||'')+' · grupo de '+esc(nombre(g.own))+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')+'</div>'+
         '<div class="chips"><span class="chip priv">Privado</span>'+(t.formato?'<span class="chip">'+esc(t.formato)+'</span>':'')+(t.cat?'<span class="chip">'+esc(t.cat)+'</span>':'')+'</div>'+
         (bs.length?'':'<div class="who">Por ahora no falta nadie en este turno.</div>')+'</article>';
       html+=bs.map(l=>cardLugar(l,ids)).join('');
@@ -532,7 +532,7 @@ function vGrupos(){
     for(const [gid,g] of mios){
       const t=g.turno||{},ped=pedidosUnirse(gid),bs=busquedasG(gid,g);
       html+='<article class="card"><div class="time"><div class="big">'+esc(t.hora||'')+'</div><small>'+esc(DIAS[t.dia]||'')+'</small></div>'+
-        '<h3>'+esc(t.club||'')+'</h3><div class="meta">'+esc(t.zona||'')+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')</div>'+
+        '<h3>'+esc(t.club||'')+'</h3><div class="meta">'+esc(t.zona||'')+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')+'</div>'+
         '<div class="who">'+(g.miembros||[]).map(u=>esc(nombre(u))).join(', ')+'</div>'+
         (ped.length?'<div class="estado">'+ped.length+' pedido'+(ped.length>1?'s':'')+' para sumarse: entrá a Mis turnos → Grupo para aceptarlos.</div>':'')+'</article>';
       html+=bs.map(l=>cardLugar(l,ids)).join('');
