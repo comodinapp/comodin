@@ -67,7 +67,9 @@ nav a[aria-current=page] .n{background:#0d1b3322}
 <nav><div class="wrap" id="tabs">
   <a href="#faltan" data-v="faltan">Falta gente<span class="n" id="nFaltan">0</span></a>
   <a href="#paravos" data-v="paravos">Para vos<span class="n" id="nPara" hidden>0</span></a>
+  <a href="#grupos" data-v="grupos">Mis grupos<span class="n" id="nGrupos" hidden>0</span></a>
   <a href="#fijos" data-v="fijos">Turnos fijos</a>
+  <a href="#jugadores" data-v="jugadores">Jugadores</a>
   <a href="#mios" data-v="mios">Mis turnos</a>
   <a href="#perfil" data-v="perfil">Mi perfil</a>
 </div></nav>
@@ -137,6 +139,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .calg .hoy{text-decoration:underline}
 .login{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px;max-width:520px}.login h2{font-size:32px}.login p{margin:0;color:var(--mute)}
 .google{display:inline-flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.jugs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.jug{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font-weight:700;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.chip.miem{display:inline-flex;align-items:center;gap:4px}.chip.miem button{min-height:24px;padding:0 6px;background:transparent;color:inherit;font-size:16px;line-height:1}
+.cands{display:flex;flex-wrap:wrap;gap:6px}.cands button{min-height:38px;font-size:14px}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:500}label.chk input{width:20px;height:20px;min-height:0}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1b33;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(max-width:560px){form.f{grid-template-columns:minmax(0,1fr)}.time{min-width:64px}.time .big{font-size:28px}}
@@ -160,7 +168,7 @@ const pYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fFecha=s=>{const d=pYmd(s);return DIAS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)};
 const nid=()=>Math.random().toString(36).slice(2,10);
 function proximas(dia,n=4){const o=[],d=new Date();d.setHours(0,0,0,0);while(o.length<n){if(d.getDay()==dia)o.push(ymd(d));d.setDate(d.getDate()+1)}return o}
-const mapa=x=>' <a class="map" href="'+esc((clubes().find(c=>norm(c.n+c.z)===norm(x.club+(x.zona||'')))||{}).u||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Padel '+x.club+' '+(x.zona||'')+' Buenos Aires'))+'" target="_blank" rel="noopener">Cómo llegar</a>';
+const mapa=x=>{const c=clubDe(x)||{};return ' <a class="map" href="'+esc(c.u||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Padel '+x.club+' '+(c.d||'')+' '+(x.zona||'')+' Buenos Aires'))+'" target="_blank" rel="noopener">Cómo llegar</a>'};
 const durTxt=m=>m%60?Math.floor(m/60)+' h 30':(m/60)+' h';
 const CATS=['Principiantes','8va','7ma','6ta','5ta','4ta','3ra','2da','1ra'];
 const CATS_T=['Principiantes','8va','7ma','6ta','5ta','4ta','3ra','2da','1ra','8va/7ma','7ma/6ta','6ta/5ta','5ta/4ta','4ta/3ra','3ra/2da','2da/1ra'];
@@ -173,16 +181,18 @@ const turnoTxt=l=>fFecha(l.fecha)+' '+l.hora+' en '+l.club+(l.zona?' ('+l.zona+'
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
 
 let nomGoogle='',lectura=false,db=null,user=null,me=null,view='faltan',ready=false;
-const S={turnos:{},lugares:{},anot:{},perfiles:{},clubes:{},priv:[]};
-const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:''};
-const CLUBES_BASE=[['Gioco Padel Club','Gral. Rodríguez','https://maps.app.goo.gl/GBiPET5zFdthiVt58'],['Gioco','La Reja'],['Back to Padel Social Club','Francisco Álvarez'],['3+1 Padel','Gral. Rodríguez'],['RedFit Padel Nine','Moreno'],['Padel HOM','Moreno'],['Pampa','Gral. Rodríguez']];
-const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const S={turnos:{},lugares:{},anot:{},perfiles:{},clubes:{},unirse:{},grupos:{},gOwn:{},gMem:{},priv:[]};
+const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:'',fLoc:'',jTxt:'',jGen:'',jCat:'',jPos:'',grupo:null,gBus:'',unirse:''};
+const CLUBES_BASE=[["Castelar", "Búfalo Paddle Courts", "Hipólito Bouchard 1731", ""], ["Castelar", "Castelar Tenis y Pádel", "Gral. Munilla 2153", ""], ["Castelar", "The Padel Club Castelar", "Salvador Curutchet 3000", ""], ["El Palomar", "Sport Padel", "Ing. Guillermo Marconi 1624", ""], ["El Palomar", "Vilanova Padel", "Cacique Coliqueo 1041", ""], ["Francisco Álvarez", "Back to Padel Social Club", "Jacinto Verdaguer 1033", ""], ["Francisco Álvarez", "El Corralón FP", "Semana de Mayo 1035", ""], ["Francisco Álvarez", "Le Club Padel", "Av. Gral. San Martín 7300", ""], ["General Rodríguez", "3+1 Padel", "Caporale 251", ""], ["General Rodríguez", "Belgrano Padel", "Belgrano 463", ""], ["General Rodríguez", "El Predio", "Colectora Sur Acceso Oeste y Los Granados", ""], ["General Rodríguez", "Gambeteando Pádel y Fútbol", "Acceso Oeste", ""], ["General Rodríguez", "Gioco Padel Club", "Carola Lorenzini", "https://maps.app.goo.gl/GBiPET5zFdthiVt58"], ["General Rodríguez", "Inicio Padel", "", ""], ["General Rodríguez", "Padel PAC", "French 983", ""], ["General Rodríguez", "Pampa", "Ruta 28 km 1", ""], ["General Rodríguez", "Renato Padel", "Pres. Arturo Frondizi 350", ""], ["General Rodríguez", "Ventaja Padel", "Francisco Muñoz 1766", ""], ["Haedo", "Ultimate Padel", "Dr. Luis Güemes 369", ""], ["Ituzaingó", "Arena Padel Barcala", "Av. Pres. Perón 7243", ""], ["Ituzaingó", "BON Padel Parque Leloir", "Cerrito 1107", ""], ["Ituzaingó", "Club Leloir Tenis", "La Coyunda 2324", ""], ["Ituzaingó", "Club West Open", "Bacacay 1102", ""], ["Ituzaingó", "Complejo Solana", "Las Tacuaras 2975", ""], ["Ituzaingó", "De Tako Fútbol Padel Club", "Gral. José María Paz 214", ""], ["Ituzaingó", "El Palmar", "Av. Rivadavia 23332", ""], ["Ituzaingó", "Lasaigues Padel Leloir", "De la Tradición 2042", ""], ["Ituzaingó", "Los Álamos", "Laprida 442", ""], ["Ituzaingó", "Pádel Cariló", "Gral. Pinto 2585", ""], ["Ituzaingó", "Padel Inn", "Manuel Acevedo 47", ""], ["Ituzaingó", "Pádel La Casona", "Cuyo 117", ""], ["Ituzaingó", "Pasing", "Cnel. Rafael Hortiguera 1568", ""], ["Ituzaingó", "Peak Padel", "Colectora Sur Acceso Oeste 6828", ""], ["Ituzaingó", "Samaa Pádel", "Av. Rivadavia 22800", ""], ["Ituzaingó", "Shangrilá", "", ""], ["La Reja", "Aleph Sport", "Reverendo Padre Fahy 1635", ""], ["La Reja", "Club de Pádel Dos Leones", "Belisario Roldán 1600", ""], ["La Reja", "Gioco", "", ""], ["La Reja", "Shark Padel Club", "Azteca 1575", ""], ["La Reja", "TigerPadel La Reja", "Colectora Gaona km 41", ""], ["Luján", "Ac Padel Club", "Sta. Elena 998", ""], ["Luján", "Álamos Padel Club", "Leopoldo Lugones", ""], ["Luján", "Drop Pádel Club", "San Roque 961", ""], ["Luján", "Elite Padel", "Las Acacias 520", ""], ["Luján", "LTC Padel", "Colón 550", ""], ["Luján", "Luján Padel Center", "Av. Fray Manuel de Torres 2346", ""], ["Luján", "My Padel", "Fray Manuel de Torres y Luis Gogna", ""], ["Luján", "Paddle San Bernardo", "Joaquín V. González 530", ""], ["Luján", "Padel Club Ferro", "Hipólito Yrigoyen 1200", ""], ["Luján", "Padel La Paleta", "Adolfo Alsina 2761", ""], ["Luján", "Panamá Padel", "Caseros 1519", ""], ["Luján", "Rebote Padel", "", ""], ["Luján", "Shad Padel", "Fray Manuel de Torres 2208", ""], ["Luján", "Z Pádel", "Los 33 Orientales 110", ""], ["Merlo", "Bosques Centro de Pádel", "Osorio 1481", ""], ["Merlo", "El Descuelgue Padel", "Ayacucho 725", ""], ["Merlo", "El Encuentro", "Tonelero 650", ""], ["Merlo", "El Viejo Molino", "9 de Julio 639", ""], ["Merlo", "Genesis Padel", "Ángel Vicente Peñaloza 3485", ""], ["Merlo", "La Cantera", "Av. de la Unión 1825", ""], ["Merlo", "Lucky Pádel", "París 1288", ""], ["Merlo", "Nuevo Oasis Fútbol y Pádel", "Santiago del Estero 2151", ""], ["Merlo", "Oasis Padel Club", "Espejo y Portela", ""], ["Merlo", "Padel Falta1", "Ferrari", ""], ["Merlo", "Padel Krag", "Empedrado 480", ""], ["Merlo", "Penta Padel", "Av. Patricios 6316", ""], ["Merlo", "Retos Pádel", "Montiel 2673", ""], ["Merlo", "Yael Club", "F. J. Goya 2442", ""], ["Moreno", "La Plazoleta Padel", "Dr. Eduardo Asconape 386", ""], ["Moreno", "Las Leñas", "Av. Bartolomé Mitre 2065", ""], ["Moreno", "Los Pinos Paddle", "Gral. Güemes 451", ""], ["Moreno", "Padel HOM", "Faraday 2847", ""], ["Moreno", "RedFit Padel Nine", "Victorica 1128", ""], ["Morón", "Arena Padel", "Av. Eva Perón 2270", ""], ["Morón", "Bunker Padel", "Carlos Pellegrini 823", ""], ["Morón", "Club Padel Pro", "Córdoba 849", ""], ["Morón", "Complejo Boxxu", "Córdoba 901", ""], ["Morón", "Nivel Uno Padel", "Juan José Paso 234", ""], ["Morón", "Nivel Uno Padel La Casona", "Int. Abel Costa 770", ""], ["Morón", "The Padel LAB", "Av. Rivadavia 17663", ""], ["Paso del Rey", "Pádel LP Zona Oeste", "Padre Varvello 4427", ""], ["Paso del Rey", "Zapiola Padel", "Padre Varvello 4000", ""], ["Pontevedra", "PPF Arenar R21", "Av. Otero 622", ""], ["San Antonio de Padua", "4x4 Padel", "Entre Ríos 234", ""], ["San Antonio de Padua", "Aruba Fútbol y Paddle", "Nobel 600", ""], ["San Antonio de Padua", "PadelHaus Padua", "11 de Noviembre 1055", ""], ["Trujui", "Donati Padel", "Ecuador 8800", ""], ["Trujui", "La Sodería Pádel Club", "Gral. Oribe 1302", ""]];
+const norm=x=>String(x||'').toLowerCase().replace(/\bgral\b\.?/g,'general').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function clubes(){
   const m=new Map();
-  for(const [n,z,u] of CLUBES_BASE)m.set(norm(n+z),{n,z,u});
-  for(const d of Object.values(S.clubes||{}))for(const c of (d.items||[]))if(c&&c.n&&!m.has(norm(c.n+c.z)))m.set(norm(c.n+c.z),{n:String(c.n),z:String(c.z||''),u:/^https:\/\//.test(c.u||'')?c.u:''});
-  return [...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'es'));
+  for(const [z,n,d,u] of CLUBES_BASE)m.set(norm(n+z),{n,z,d,u});
+  for(const dd of Object.values(S.clubes||{}))for(const c of (dd.items||[]))if(c&&c.n&&!m.has(norm(c.n+c.z)))m.set(norm(c.n+c.z),{n:String(c.n),z:String(c.z||''),d:'',u:/^https:\/\//.test(c.u||'')?c.u:''});
+  return [...m.values()].sort((a,b)=>a.z.localeCompare(b.z,'es')||a.n.localeCompare(b.n,'es'));
 }
+const localidades=()=>[...new Set(clubes().map(c=>c.z))];
+const clubDe=x=>clubes().find(c=>norm(c.n+c.z)===norm(x.club+(x.zona||'')));
 const nombres={};
 
 function nombre(id){return (S.perfiles[id]?.apodo)||nombres[id]||'Alguien'}
@@ -234,7 +244,8 @@ function cardLugar(l,ids){
   const an=anotadas(l.key,l);an.forEach(a=>ids.add(a.u));ids.add(l.own);
   const c=cupos(l,an),mio=l.own===me,mia=an.find(a=>a.u===me);
   let acts='',estado='';
-  if(mio)acts='<button class="sec" data-a="copiar" data-k="'+esc(l.key)+'">Copiar aviso para WhatsApp</button><button class="dan" data-a="cerrar" data-id="'+esc(l.id)+'">Cerrar búsqueda</button>';
+  const dg=l.g?' data-g="'+esc(l.g)+'"':'';
+  if(mio)acts=(l.g?'':'<button class="sec" data-a="copiar" data-k="'+esc(l.key)+'">Copiar aviso para WhatsApp</button>')+'<button class="dan" data-a="cerrar" data-id="'+esc(l.id)+'"'+dg+'>Cerrar búsqueda</button>';
   else if(mia){
     const yoNom=S.perfiles[me]?.apodo||'';
     if(mia.e==='ok')estado='<div class="estado ok">¡Confirmado! '+esc(nombre(l.own))+' aceptó tu lugar de '+esc(posTxt(mia.p))+'.</div>';
@@ -258,11 +269,11 @@ function cardLugar(l,ids){
   let lista='';
   if(ok.length)lista+='<div class="who">Confirmados: '+ok.map(persona).join(', ')+'</div>';
   if(mio&&pend.length)lista+='<div class="pedidos"><strong>Pedidos para confirmar</strong>'+pend.map(a=>'<div class="ped"><span>'+persona(a)+'</span><span class="pb">'+
-    (entra(c,a.p)?'<button class="pri" data-a="aprobar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'">Aceptar</button>':'<span class="hint">Sin lugar de '+esc(posTxt(a.p))+'</span>')+
-    '<button class="sec" data-a="rechazar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'">No</button></span></div>').join('')+'</div>';
+    (entra(c,a.p)?'<button class="pri" data-a="aprobar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'"'+dg+'>Aceptar</button>':'<span class="hint">Sin lugar de '+esc(posTxt(a.p))+'</span>')+
+    '<button class="sec" data-a="rechazar" data-id="'+esc(l.id)+'" data-u="'+esc(a.u)+'"'+dg+'>No</button></span></div>').join('')+'</div>';
   else if(pend.length)lista+='<div class="who">'+pend.length+' pedido'+(pend.length>1?'s':'')+' esperando confirmación</div>';
   return '<article class="card"><div class="time"><div class="big">'+esc(l.hora)+'</div><small>'+esc(fFecha(l.fecha))+'</small></div>'+
-    '<h3>'+esc(l.club)+mapa(l)+'</h3><div class="meta">'+esc(l.zona||'')+(l.zona?' · ':'')+esc(durTxt(l.dur))+(l.canchas?' · '+esc(l.canchas)+' cancha'+(l.canchas>1?'s':''):'')+' · publica '+esc(mio?'vos':nombre(l.own))+'</div>'+
+    '<h3>'+esc(l.club)+mapa(l)+'</h3><div class="meta">'+esc(l.zona||'')+(l.zona?' · ':'')+esc(durTxt(l.dur))+(l.canchas?' · '+esc(l.canchas)+' cancha'+(l.canchas>1?'s':''):'')+' · '+(l.g?(mio?'tu grupo':'grupo de '+esc(nombre(l.own))):'publica '+esc(mio?'vos':nombre(l.own)))+'</div>'+
     '<div class="chips">'+chips+'<span class="chip">'+esc(l.formato)+'</span>'+(l.cat?'<span class="chip">'+esc(l.cat)+'</span>':'')+'</div>'+
     (l.nota?'<div class="who">“'+esc(l.nota)+'”</div>':'')+lista+estado+
     '<div class="acts">'+acts+'</div></article>';
@@ -305,7 +316,7 @@ function vFijos(){
   let all=[];
   for(const [own,d] of Object.entries(S.turnos))for(const t of (d.items||[]))all.push({...t,own});
   const txt=ui.fTxt.toLowerCase();
-  all=all.filter(t=>(ui.fDia===''||String(t.dia)===ui.fDia)&&(!ui.fFor||t.formato===ui.fFor)&&(!ui.fClub||t.club===ui.fClub)&&(!txt||(t.club+' '+(t.zona||'')+' '+(t.cat||'')).toLowerCase().includes(txt)));
+  all=all.filter(t=>(ui.fDia===''||String(t.dia)===ui.fDia)&&(!ui.fFor||t.formato===ui.fFor)&&(!ui.fLoc||norm(t.zona)===norm(ui.fLoc))&&(!ui.fClub||t.club===ui.fClub)&&(!txt||(t.club+' '+(t.zona||'')+' '+(t.cat||'')).toLowerCase().includes(txt)));
   resolver([...new Set(all.map(t=>t.own))]);
   let html='';
   for(const d of ORDEN){
@@ -323,19 +334,27 @@ function vFijos(){
   return '<div class="bar"><h2>Turnos fijos públicos</h2><span class="hint" style="flex-basis:100%">Turnos abiertos a quien quiera sumarse cuando haya lugar. Los privados no aparecen acá.</span>'+
     '<select id="fDia" aria-label="Día">'+opt('','Todos los días',ui.fDia)+ORDEN.map(d=>opt(String(d),DIAS[d],ui.fDia)).join('')+'</select>'+
     '<select id="fFor" aria-label="Tipo">'+opt('','Todos los tipos',ui.fFor)+['Femenino','Mixto','Masculino'].map(f=>opt(f,f,ui.fFor)).join('')+'</select>'+
-    '<select id="fClub" aria-label="Club">'+opt('','Todos los clubes',ui.fClub)+[...new Set(clubes().map(c=>c.n))].map(n=>'<option value="'+esc(n)+'"'+(ui.fClub===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
-    '<input id="fTxt" placeholder="Buscar zona o categoría" value="'+esc(ui.fTxt)+'"></div>'+
+    '<select id="fLoc" aria-label="Localidad">'+opt('','Todas las localidades',ui.fLoc)+localidades().map(z=>'<option value="'+esc(z)+'"'+(ui.fLoc===z?' selected':'')+'>'+esc(z)+'</option>').join('')+'</select>'+
+    '<select id="fClub" aria-label="Club">'+opt('','Todos los clubes',ui.fClub)+[...new Set(clubes().filter(c=>!ui.fLoc||c.z===ui.fLoc).map(c=>c.n))].map(n=>'<option value="'+esc(n)+'"'+(ui.fClub===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
+    '<input id="fTxt" placeholder="Buscar categoría o nota" value="'+esc(ui.fTxt)+'"></div>'+
     (html||'<div class="empty">No hay turnos públicos con ese filtro todavía.</div>');
 }
 
+function clubOpts(loc,curKey){
+  if(!loc)return '<option value="" selected disabled>Primero elegí la localidad</option>';
+  if(loc==='__otra')return '<option value="__otra" selected>+ Cancha nueva</option>';
+  const cs=clubes().filter(c=>c.z===loc);
+  return (curKey?'':'<option value="" selected disabled>Elegí el club</option>')+cs.map(c=>'<option value="'+esc(c.n+'|'+c.z)+'"'+(c.n+'|'+c.z===curKey?' selected':'')+'>'+esc(c.n)+'</option>').join('')+
+    '<option value="__otra"'+(curKey==='__otra'?' selected':'')+'>+ Otra cancha en '+esc(loc)+'</option>';
+}
 function clubCampos(t){
-  const cs=clubes(),cur=t.club?t.club+'|'+(t.zona||''):'';
-  const enLista=!cur||cs.some(c=>c.n+'|'+c.z===cur),otra=!enLista;
-  return '<label class="w">Club / cancha<select name="clubSel" id="clubSel">'+(cur?'':'<option value="" selected disabled>Elegí el club</option>')+
-    cs.map(c=>'<option value="'+esc(c.n+'|'+c.z)+'"'+(c.n+'|'+c.z===cur?' selected':'')+'>'+esc(c.n+' — '+c.z)+'</option>').join('')+
-    '<option value="__otra"'+(otra?' selected':'')+'>+ Otra cancha (no está en la lista)</option></select></label>'+
+  const cur=t.club?clubDe(t):null,otra=!!t.club&&!cur;
+  const loc=cur?cur.z:otra?'__otra':'',curKey=cur?cur.n+'|'+cur.z:otra?'__otra':'';
+  return '<label>Localidad<select name="locSel" id="locSel">'+(loc?'':'<option value="" selected disabled>Elegí la localidad</option>')+
+    localidades().map(z=>'<option value="'+esc(z)+'"'+(z===loc?' selected':'')+'>'+esc(z)+'</option>').join('')+'<option value="__otra"'+(loc==='__otra'?' selected':'')+'>+ Otra localidad</option></select></label>'+
+    '<label>Club<select name="clubSel" id="clubSel">'+clubOpts(loc,curKey)+'</select></label>'+
     '<div class="otra" id="otraClub"'+(otra?'':' hidden')+'><label>Nombre del club<input name="club" maxlength="60" value="'+esc(otra?t.club:'')+'" placeholder="Ej: La Metro Padel"></label>'+
-    '<label>Localidad<input name="zona" maxlength="40" value="'+esc(otra?t.zona||'':'')+'" placeholder="Ej: Moreno"></label><label style="grid-column:1/-1">Link de Google Maps (opcional)<input name="mapsurl" inputmode="url" maxlength="200" placeholder="Pegá el link de Compartir de Google Maps"></label><span class="hint" style="grid-column:1/-1">Se suma a la lista para que la puedan elegir todos.</span></div>';
+    '<label>Localidad<input name="zona" id="zonaNueva" maxlength="40" value="'+esc(otra?t.zona||'':'')+'" placeholder="Ej: Moreno"></label><label style="grid-column:1/-1">Link de Google Maps (opcional)<input name="mapsurl" inputmode="url" maxlength="200" placeholder="Pegá el link de Compartir de Google Maps"></label><span class="hint" style="grid-column:1/-1">Se suma a la lista para que la puedan elegir todos.</span></div>';
 }
 function formTurno(t){
   t=t||{dia:2,hora:'19:00',dur:90,canchas:1,formato:'Femenino',vis:'publico'};
@@ -378,7 +397,15 @@ function vMios(){
   const cards=all.map(t=>{
     const ab=abiertas.filter(l=>l.turnoId===t.id);
     let panel='';
-    if(ui.falta===t.id){
+    const g=t.vis==='privado'?grupoDe(t):null,gab=g?busquedasG(gidDe(t),g).filter(l=>l.turnoId===t.id):[];
+    if(t.vis==='privado'&&ui.grupo===t.id)panel=panelGrupo(t);
+    if(ui.falta===t.id&&t.vis==='privado'){
+      panel='<div class="panel"><strong>¿Para qué fecha le falta gente a tu grupo?</strong>'+calendario(t,gab)+
+      '<div class="trio">'+[['pD','Drive'],['pR','Revés'],['pI','Cualquiera']].map(([id,lb])=>'<label>'+lb+'<select id="'+id+'">'+[...Array(t.canchas*4+1)].map((_,i)=>'<option value="'+i+'">'+i+'</option>').join('')+'</select></label>').join('')+'</div>'+
+      '<input id="pNota" maxlength="120" placeholder="Nota (opcional)">'+
+      '<div class="acts" style="margin:0"><button class="pri" id="pPub" disabled data-a="publicarG" data-id="'+esc(t.id)+'">Publicar solo para mi grupo</button><button class="sec" data-a="cancelFalta">Cancelar</button></div></div>';
+    }
+    else if(ui.falta===t.id){
       panel='<div class="panel"><strong>¿Para qué fecha te falta gente?</strong>'+calendario(t,ab)+
       '<div class="trio">'+[['pD','Drive'],['pR','Revés'],['pI','Cualquiera']].map(([id,lb],k)=>'<label>'+lb+'<select id="'+id+'">'+[...Array(t.canchas*4+1)].map((_,i)=>'<option value="'+i+'"'+''+'>'+i+'</option>').join('')+'</select></label>').join('')+'</div>'+
       '<span class="hint">Pueden faltar hasta '+(t.canchas*4)+' en total ('+t.canchas+' cancha'+(t.canchas>1?'s':'')+').</span>'+
@@ -389,8 +416,8 @@ function vMios(){
     return '<article class="card"><div class="time"><div class="big">'+esc(t.hora)+'</div><small>'+esc(DIAS[t.dia])+'</small></div>'+
     '<h3>'+esc(t.club)+mapa(t)+'</h3><div class="meta">'+esc(t.zona||'')+(t.zona?' · ':'')+esc(durTxt(t.dur))+' · '+esc(t.canchas)+' cancha'+(t.canchas>1?'s':'')+'</div>'+
     '<div class="chips"><span class="chip '+(t.vis==='privado'?'priv':'')+'">'+(t.vis==='privado'?'Privado':'Público')+'</span><span class="chip">'+esc(t.formato)+'</span>'+(t.cat?'<span class="chip">'+esc(t.cat)+'</span>':'')+
-    ab.map(l=>'<span class="chip hot">Buscando '+esc(fFecha(l.fecha))+'</span>').join('')+'</div>'+
-    '<div class="acts">'+(t.vis==='privado'?'<span class="hint" style="flex-basis:100%">Es privado: para buscar gente en “Falta gente”, editalo y pasalo a público.</span>':'<button class="pri" data-a="falta" data-id="'+esc(t.id)+'">Me falta gente</button>')+'<button class="sec" data-a="editar" data-id="'+esc(t.id)+'">Editar</button>'+borrar+'</div>'+panel+'</article>';
+    ab.map(l=>'<span class="chip hot">Buscando '+esc(fFecha(l.fecha))+'</span>').join('')+gab.map(l=>'<span class="chip hot">Buscando en el grupo '+esc(fFecha(l.fecha))+'</span>').join('')+(g?'<span class="chip">Grupo: '+(g.miembros||[]).length+'</span>':'')+'</div>'+
+    '<div class="acts">'+(t.vis==='privado'?((g&&(g.miembros||[]).length)?'<button class="pri" data-a="falta" data-id="'+esc(t.id)+'">Me falta gente</button>':'')+'<button class="'+(g&&(g.miembros||[]).length?'sec':'pri')+'" data-a="grupo" data-id="'+esc(t.id)+'">Grupo'+(pedidosUnirse(gidDe(t)).length?' ('+pedidosUnirse(gidDe(t)).length+(pedidosUnirse(gidDe(t)).length===1?' pedido)':' pedidos)'):'')+'</button>':'<button class="pri" data-a="falta" data-id="'+esc(t.id)+'">Me falta gente</button>')+'<button class="sec" data-a="editar" data-id="'+esc(t.id)+'">Editar</button>'+borrar+'</div>'+panel+'</article>';
   });
   return '<div class="bar"><h2>Mis turnos fijos</h2></div>'+formTurno(edit)+
     (cards.length?'<div class="list">'+cards.join('')+'</div>':'<div class="empty">Todavía no cargaste turnos. Empezá con el formulario de arriba.</div>');
@@ -408,8 +435,155 @@ function vPerfil(){
   '<div class="w" style="grid-column:1/-1"><strong>¿Cuándo podés jugar?</strong><div class="hint">Marcá tus días y horarios. Las búsquedas que coincidan te aparecen en “Para vos” con aviso.</div></div>'+
   '<div class="grid"><span></span>'+FRANJAS.map(f=>'<span class="h">'+f[1]+'<br>'+f[2]+'</span>').join('')+
   ORDEN.map(d=>'<span>'+DIAS[d]+'</span>'+FRANJAS.map(f=>'<label aria-label="'+DIAS[d]+' '+f[1]+'"><input type="checkbox" name="disp" value="'+d+'-'+f[0]+'"'+((p.disp||[]).includes(d+'-'+f[0])?' checked':'')+'></label>').join('')).join('')+'</div>'+
+  '<label>Localidad<input name="localidad" list="locs" maxlength="40" value="'+esc(p.localidad||'')+'" placeholder="Ej: Moreno"><datalist id="locs">'+localidades().map(z=>'<option value="'+esc(z)+'">').join('')+'</datalist></label>'+
+  '<label class="chk"><input type="checkbox" name="listado"'+(p.listado===false?'':' checked')+'> Aparecer en el listado de Jugadores</label>'+
   '<label class="w">WhatsApp (con código de país)<input name="wa" required pattern="[+0-9 ()-]{8,20}" inputmode="tel" maxlength="20" value="'+esc(p.wa||'')+'" placeholder="Ej: 5491123456789"></label>'+
   '<div class="acts" style="margin:0"><button class="pri">Guardar perfil</button></div></form>';
+}
+
+/* ---------- jugadores ---------- */
+function vJugadores(){
+  const q=norm(ui.jTxt);
+  let ps=Object.entries(S.perfiles).filter(([u,p])=>p&&p.apodo&&p.listado!==false);
+  const total=ps.length;
+  ps=ps.filter(([u,p])=>(!q||norm(p.apodo+' '+(p.localidad||'')).includes(q))&&(!ui.jGen||p.genero===ui.jGen)&&(!ui.jCat||p.cat===ui.jCat)&&(!ui.jPos||(p.pos||'indistinto')===ui.jPos))
+    .sort((a,b)=>a[1].apodo.localeCompare(b[1].apodo,'es'));
+  const opt=(v,l,s)=>'<option value="'+esc(v)+'"'+(s===v?' selected':'')+'>'+esc(l)+'</option>';
+  const fila=([u,p])=>{
+    const tipos=(p.tipos||[]).join(' · ');
+    return '<div class="jug"><div class="av">'+esc((p.apodo||'?').slice(0,1).toUpperCase())+'</div><div><strong>'+esc(p.apodo)+(u===me?' (vos)':'')+'</strong>'+
+      '<div class="meta">'+[p.localidad,p.genero].filter(Boolean).map(esc).join(' · ')+'</div>'+
+      '<div class="chips">'+(p.cat?'<span class="chip">'+esc(p.cat)+'</span>':'')+'<span class="chip">'+esc(p.pos==='drive'?'Drive':p.pos==='reves'?'Revés':'Drive y revés')+'</span>'+(tipos?'<span class="chip">'+esc(tipos)+'</span>':'')+'</div></div></div>';
+  };
+  return '<div class="bar"><h2>Jugadores</h2><span class="hint" style="flex-basis:100%">'+total+' persona'+(total===1?'':'s')+' en Comodín. Para no aparecer acá, desmarcalo en Mi perfil.</span>'+
+    '<input id="jTxt" placeholder="Buscar por nombre o localidad" value="'+esc(ui.jTxt)+'">'+
+    '<select id="jGen" aria-label="Género">'+opt('','Mujeres y hombres',ui.jGen)+opt('Mujer','Mujeres',ui.jGen)+opt('Hombre','Hombres',ui.jGen)+'</select>'+
+    '<select id="jCat" aria-label="Categoría">'+opt('','Todas las categorías',ui.jCat)+CATS.map(c=>opt(c,c,ui.jCat)).join('')+'</select>'+
+    '<select id="jPos" aria-label="Posición">'+opt('','Cualquier posición',ui.jPos)+opt('drive','Drive',ui.jPos)+opt('reves','Revés',ui.jPos)+opt('indistinto','Las dos',ui.jPos)+'</select></div>'+
+    (ps.length?'<div class="jugs">'+ps.map(fila).join('')+'</div>':'<div class="empty">No hay jugadores con ese filtro.</div>');
+}
+
+/* ---------- grupos ---------- */
+const gidDe=t=>me+'-'+t.id;
+const grupoDe=t=>S.grupos[gidDe(t)];
+const turnoResumen=t=>({club:t.club,zona:t.zona||'',dia:+t.dia,hora:t.hora,dur:+t.dur,canchas:+t.canchas,formato:t.formato,cat:t.cat||''});
+const linkUnirse=gid=>location.origin+location.pathname+'#unirse-'+gid;
+function pedidosUnirse(gid){
+  const g=S.grupos[gid]||{},rech=g.rechUnirse||[],mi=g.miembros||[];
+  return Object.entries(S.unirse).filter(([u,d])=>d&&d.items&&d.items[gid]&&!mi.includes(u)&&!rech.includes(u)&&u!==me).map(([u])=>u);
+}
+async function guardarGrupo(gid,data,ok){await guardar('grupos/'+gid,data,ok)}
+async function sumarMiembro(tid,u){
+  const t=S.priv.find(x=>x.id===tid);if(!t)return;
+  const gid=gidDe(t),g=S.grupos[gid];
+  const miembros=[...new Set([...(g?.miembros||[]),u])].slice(0,59);
+  track('grupo_miembro_sumado');
+  await guardarGrupo(gid,{own:me,miembros,turno:turnoResumen(t),items:g?.items||[],rechUnirse:(g?.rechUnirse||[]).filter(x=>x!==u)},nombre(u)+' se sumó a tu grupo');
+}
+async function quitarMiembro(tid,u){
+  const t=S.priv.find(x=>x.id===tid);const g=t&&grupoDe(t);if(!g)return;
+  await guardarGrupo(gidDe(t),{...g,miembros:(g.miembros||[]).filter(x=>x!==u)},'Quitaste a '+nombre(u)+' del grupo');
+}
+async function rechazarUnirse(tid,u){
+  const t=S.priv.find(x=>x.id===tid);if(!t)return;const gid=gidDe(t),g=S.grupos[gid];
+  await guardarGrupo(gid,{own:me,miembros:g?.miembros||[],turno:turnoResumen(t),items:g?.items||[],rechUnirse:[...new Set([...(g?.rechUnirse||[]),u])]},'Pedido rechazado');
+}
+function panelGrupo(t){
+  const gid=gidDe(t),g=S.grupos[gid]||{},mi=g.miembros||[],ped=pedidosUnirse(gid);
+  const q=norm(ui.gBus);
+  const cand=Object.entries(S.perfiles).filter(([u,p])=>u!==me&&p&&p.apodo&&p.listado!==false&&!mi.includes(u)&&(!q||norm(p.apodo+' '+(p.localidad||'')).includes(q))).sort((a,b)=>a[1].apodo.localeCompare(b[1].apodo,'es')).slice(0,8);
+  const link=linkUnirse(gid);
+  const msg='¡Hola! Te sumo a mi grupo de pádel en Comodín para el turno de los '+DIAS[t.dia].toLowerCase()+' '+t.hora+' en '+t.club+'. Entrá desde acá (abrilo en Chrome o Safari) 🎾\n'+link;
+  return '<div class="panel"><strong>Tu grupo para este turno</strong><span class="hint">Los integrantes ven el turno en “Mis grupos” y, cuando te falta alguien, podés buscar solo entre ellos.</span>'+
+    (mi.length?'<div class="chips">'+mi.map(u=>'<span class="chip miem">'+esc(nombre(u))+'<button type="button" aria-label="Quitar a '+esc(nombre(u))+'" data-a="quitarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">×</button></span>').join('')+'</div>':'<span class="hint">Todavía no sumaste a nadie.</span>')+
+    (ped.length?'<div class="pedidos"><strong>Pidieron sumarse con tu link</strong>'+ped.map(u=>'<div class="ped"><span>'+esc(nombre(u))+'</span><span class="pb"><button class="pri" data-a="sumarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">Aceptar</button><button class="sec" data-a="rechUnirse" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">No</button></span></div>').join('')+'</div>':'')+
+    '<label>Sumar desde Jugadores<input id="gBus" placeholder="Buscá por nombre" value="'+esc(ui.gBus)+'"></label>'+
+    (cand.length?'<div class="cands">'+cand.map(([u,p])=>'<button type="button" class="sec" data-a="sumarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">+ '+esc(p.apodo)+(p.cat?' · '+esc(p.cat):'')+'</button>').join('')+'</div>':'<span class="hint">'+(q?'No encontramos a nadie con ese nombre.':'No hay más jugadores para sumar.')+'</span>')+
+    '<span class="hint">¿No está registrado? Mandale el link y, cuando entre, te llega su pedido para aceptarlo.</span>'+
+    '<div class="acts" style="margin:0"><a class="pri btn" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Invitar por WhatsApp</a><button class="sec" data-a="copiarUnirse" data-l="'+esc(link)+'">Copiar link</button><button class="sec" data-a="cerrarGrupo">Listo</button></div></div>';
+}
+function gruposMios(){return Object.entries(S.grupos).filter(([,g])=>g&&g.own===me)}
+function gruposAjenos(){return Object.entries(S.grupos).filter(([,g])=>g&&g.own!==me&&(g.miembros||[]).includes(me))}
+function busquedasG(gid,g){const h=hoy();return (g.items||[]).filter(l=>!l.cerrado&&l.fecha>=h).map(l=>({...l,own:g.own,g:gid,key:'g:'+gid+'|'+l.id})).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))}
+function contarGrupos(){
+  let n=0;
+  for(const [gid,g] of gruposAjenos())for(const l of busquedasG(gid,g)){const an=anotadas(l.key,l);if(!an.some(a=>a.u===me)&&cupos(l,an).t>0)n++}
+  for(const [gid,g] of gruposMios()){n+=pedidosUnirse(gid).length;for(const l of busquedasG(gid,g))n+=anotadas(l.key,l).filter(a=>a.e==='pend').length}
+  return n;
+}
+function vGrupos(){
+  const ids=new Set();let html='';
+  const ajenos=gruposAjenos(),mios=gruposMios();
+  if(ajenos.length){
+    html+='<div class="day">Grupos a los que te sumaron</div><div class="list">';
+    for(const [gid,g] of ajenos){
+      const t=g.turno||{};ids.add(g.own);
+      const bs=busquedasG(gid,g);
+      html+='<article class="card"><div class="time"><div class="big">'+esc(t.hora||'')+'</div><small>'+esc(DIAS[t.dia]||'')+'</small></div>'+
+        '<h3>'+esc(t.club||'')+(t.club?mapa(t):'')+'</h3><div class="meta">'+esc(t.zona||'')+' · grupo de '+esc(nombre(g.own))+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')+'</div>'+
+        '<div class="chips"><span class="chip priv">Privado</span>'+(t.formato?'<span class="chip">'+esc(t.formato)+'</span>':'')+(t.cat?'<span class="chip">'+esc(t.cat)+'</span>':'')+'</div>'+
+        (bs.length?'':'<div class="who">Por ahora no falta nadie en este turno.</div>')+'</article>';
+      html+=bs.map(l=>cardLugar(l,ids)).join('');
+    }
+    html+='</div>';
+  }
+  if(mios.length){
+    html+='<div class="day">Tus grupos</div><div class="list">';
+    for(const [gid,g] of mios){
+      const t=g.turno||{},ped=pedidosUnirse(gid),bs=busquedasG(gid,g);
+      html+='<article class="card"><div class="time"><div class="big">'+esc(t.hora||'')+'</div><small>'+esc(DIAS[t.dia]||'')+'</small></div>'+
+        '<h3>'+esc(t.club||'')+'</h3><div class="meta">'+esc(t.zona||'')+' · '+(g.miembros||[]).length+((g.miembros||[]).length===1?' integrante':' integrantes')+'</div>'+
+        '<div class="who">'+(g.miembros||[]).map(u=>esc(nombre(u))).join(', ')+'</div>'+
+        (ped.length?'<div class="estado">'+ped.length+' pedido'+(ped.length>1?'s':'')+' para sumarse: entrá a Mis turnos → Grupo para aceptarlos.</div>':'')+'</article>';
+      html+=bs.map(l=>cardLugar(l,ids)).join('');
+    }
+    html+='</div>';
+  }
+  resolver([...ids]);
+  return '<div class="bar"><h2>Mis grupos</h2><span class="hint" style="flex-basis:100%">Turnos privados con tu grupo de siempre. Las búsquedas de acá las ven solo los integrantes.</span></div>'+
+    (html||'<div class="empty">Todavía no estás en ningún grupo. Para armar uno, cargá un turno privado en <a href="#mios">Mis turnos</a> y tocá “Grupo”.</div>');
+}
+function vUnirse(){
+  const gid=ui.unirse||'',own=gid.split('-')[0],g=S.grupos[gid];
+  if(own===me)return '<div class="empty">Este es tu propio link de invitación. Compartilo con quien quieras sumar a tu grupo.</div>';
+  if(g&&(g.miembros||[]).includes(me))return '<div class="empty">¡Ya sos parte de este grupo! Lo ves en <a href="#grupos">Mis grupos</a>.</div>';
+  const ya=!!(S.unirse[me]?.items||{})[gid];
+  return '<div class="login"><h2>Te invitaron a un grupo</h2><p>'+esc(nombre(own))+' te invitó a sumarte al grupo de su turno fijo. Cuando te acepte, vas a ver el turno y sus búsquedas en “Mis grupos”.</p>'+
+    (perfilOk(me)?'':'<div class="aviso">Completá <a href="#perfil">tu perfil</a> así sabe quién sos.</div>')+
+    (ya?'<div class="estado">Ya pediste sumarte. Falta que '+esc(nombre(own))+' te acepte.</div>':'<button class="pri" data-a="pedirUnirse" data-g="'+esc(gid)+'">Pedir sumarme al grupo</button>')+'</div>';
+}
+async function pedirUnirse(gid){
+  const items={...(S.unirse[me]?.items||{})};items[gid]=hoy();
+  track('grupo_pedido_unirse');
+  await guardar('unirse/'+me,{items},'Listo, le avisamos para que te acepte');
+}
+async function publicarG(id){
+  const t=S.priv.find(x=>x.id===id);const g=t&&grupoDe(t);
+  if(!g||!(g.miembros||[]).length){toast('Sumá integrantes a tu grupo para buscar entre ellos');return}
+  const fd=+$('#pD').value,fr=+$('#pR').value,fi=+$('#pI').value,tot=fd+fr+fi,fecha=$('#pFecha').value;
+  if(tot<1){toast('Indicá cuántas faltan');return}
+  if(tot>t.canchas*4){toast('Son más personas de las que entran en '+t.canchas+' cancha'+(t.canchas>1?'s':''));return}
+  const h=hoy(),items=(g.items||[]).filter(x=>x.fecha>=h);
+  if(!fecha||items.some(x=>x.fecha===fecha&&!x.cerrado)){toast('Ya publicaste una búsqueda para esa fecha');return}
+  items.push({id:nid(),turnoId:t.id,club:t.club,zona:t.zona,hora:t.hora,dur:t.dur,canchas:t.canchas,formato:t.formato,cat:t.cat,fecha,faltan:tot,fd,fr,fi,nota:$('#pNota').value.trim().slice(0,120)});
+  track('busqueda_grupo_publicada',{faltan:tot});
+  ui.falta=null;await guardarGrupo(gidDe(t),{...g,turno:turnoResumen(t),items},'¡Publicado para tu grupo!');
+  location.hash='grupos';
+}
+async function decidirG(gid,id,u,okv){
+  const g=S.grupos[gid];if(!g||g.own!==me)return;
+  track(okv?'pedido_aceptado':'pedido_rechazado',{grupo:1});
+  const items=(g.items||[]).filter(x=>x.fecha>=hoy()).map(x=>{if(x.id!==id)return x;const ok={...(x.ok||{})},rech={...(x.rech||{})};
+    if(okv){ok[u]=true;delete rech[u]}else{rech[u]=true;delete ok[u]}return {...x,ok,rech}});
+  await guardarGrupo(gid,{...g,items},okv?'Aceptado. Avisale por WhatsApp tocando su nombre':'Pedido rechazado');
+}
+async function cerrarG(gid,id){
+  const g=S.grupos[gid];if(!g||g.own!==me)return;
+  await guardarGrupo(gid,{...g,items:(g.items||[]).filter(x=>x.fecha>=hoy()).map(x=>x.id===id?{...x,cerrado:true}:x)},'Búsqueda cerrada');
+}
+async function borrarGrupoDe(t){
+  const gid=gidDe(t);if(!S.grupos[gid])return;
+  try{await db.doc('grupos/'+gid).delete()}catch(e){}
 }
 
 function render(){
@@ -417,12 +591,13 @@ function render(){
   const h=hoy();let n=0;
   for(const d of Object.values(S.lugares))for(const l of (d.items||[]))if(!l.cerrado&&l.fecha>=h)n++;
   $('#nFaltan').textContent=n;
+  const ng=contarGrupos(),bg=$('#nGrupos');bg.textContent=ng;bg.hidden=!ng;
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const act=document.activeElement,fid=act&&act.id,pos=act&&act.selectionStart;
   const keep={};['pD','pR','pI','pNota'].forEach(i=>{const e=$('#'+i);if(e)keep[i]=e.value});
   if(view==='mios'&&$('#fT')&&$('#fT').contains(act))return; // no pisar lo que se está escribiendo
   if(view==='perfil'&&$('#fP')&&$('#fP').contains(act))return;
-  $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():vFaltan();
+  $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():view==='jugadores'?vJugadores():view==='grupos'?vGrupos():view==='unirse'?vUnirse():vFaltan();
   avisar();
   for(const [i,v] of Object.entries(keep)){const e=$('#'+i);if(e)e.value=v}
   if($('#pPub'))$('#pPub').disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1;
@@ -455,13 +630,15 @@ async function guardarTurno(f){
   if(vis==='publico')pub.push(t);else pri.push(t);
   if(vis==='publico'||enPub)await savePub(pub);
   if(vis==='privado'||enPri)await savePriv(pri);
+  if(vis==='publico'&&enPri)await borrarGrupoDe(t);
+  else if(vis==='privado'&&grupoDe(t))await guardarGrupo(gidDe(t),{...grupoDe(t),turno:turnoResumen(t)});
   track(ui.editId?'turno_editado':'turno_creado',{tipo:t.formato,visibilidad:vis});
   toast(ui.editId?'Turno actualizado':'Turno agregado');
   ui.editId=null;document.activeElement?.blur();render();
 }
 async function borrarTurno(id){
   if(misPub().some(t=>t.id===id))await savePub(misPub().filter(t=>t.id!==id));
-  else await savePriv(S.priv.filter(t=>t.id!==id));
+  else{const t=S.priv.find(x=>x.id===id);await savePriv(S.priv.filter(t=>t.id!==id));if(t)await borrarGrupoDe(t)}
   ui.borrar=null;toast('Turno borrado');
 }
 async function publicarFalta(id){
@@ -501,7 +678,7 @@ async function anotar(k,fecha,si,p){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
-  if(a==='falta'){ui.falta=id;ui.calMes=0;ui.calSel='';render()}
+  if(a==='falta'){ui.grupo=null;ui.falta=id;ui.calMes=0;ui.calSel='';render()}
   else if(a==='calMes'){ui.calMes=Math.max(0,Math.min(2,ui.calMes+(+b.dataset.d)));render()}
   else if(a==='calDia'){ui.calSel=b.dataset.f;$('#pFecha').value=ui.calSel;document.querySelectorAll('.calg .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('#calTxt').innerHTML='Elegiste: <strong>'+esc(fFecha(ui.calSel))+'</strong>'}
   else if(a==='cancelFalta'){ui.falta=null;render()}
@@ -511,31 +688,44 @@ document.addEventListener('click',e=>{
   else if(a==='borrar'){ui.borrar=id;render()}
   else if(a==='borrarNo'){ui.borrar=null;render()}
   else if(a==='borrarSi')borrarTurno(id);
-  else if(a==='cerrar')cerrar(id);
+  else if(a==='cerrar')(b.dataset.g?cerrarG(b.dataset.g,id):cerrar(id));
   else if(a==='anoto')anotar(b.dataset.k,b.dataset.f,true,b.dataset.p);
   else if(a==='salir'){TPBackend.logout().then(()=>location.reload())}
   else if(a==='login')entrar();
   else if(a==='copiar')copiarAviso(b.dataset.k);
-  else if(a==='aprobar')decidir(id,b.dataset.u,true);
-  else if(a==='rechazar')decidir(id,b.dataset.u,false);
+  else if(a==='aprobar')(b.dataset.g?decidirG(b.dataset.g,id,b.dataset.u,true):decidir(id,b.dataset.u,true));
+  else if(a==='rechazar')(b.dataset.g?decidirG(b.dataset.g,id,b.dataset.u,false):decidir(id,b.dataset.u,false));
+  else if(a==='grupo'){ui.grupo=ui.grupo===id?null:id;ui.falta=null;ui.gBus='';render()}
+  else if(a==='cerrarGrupo'){ui.grupo=null;render()}
+  else if(a==='sumarMiembro')sumarMiembro(id,b.dataset.u);
+  else if(a==='quitarMiembro')quitarMiembro(id,b.dataset.u);
+  else if(a==='rechUnirse')rechazarUnirse(id,b.dataset.u);
+  else if(a==='publicarG')publicarG(id);
+  else if(a==='pedirUnirse')pedirUnirse(b.dataset.g);
+  else if(a==='copiarUnirse'){navigator.clipboard.writeText(b.dataset.l).then(()=>toast('Link copiado'),()=>toast(b.dataset.l))}
   else if(a==='bajo')anotar(b.dataset.k,'',false);
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='fT')guardarTurno(e.target);
-  if(e.target.id==='fP'){const fd=new FormData(e.target);track('perfil_guardado');guardar('perfiles/'+me,{apodo:fd.get('apodo').trim(),genero:fd.get('genero'),cat:fd.get('cat').trim(),wa:fd.get('wa').trim(),pos:fd.get('pos'),tipos:fd.getAll('tipos'),tipo:'',disp:fd.getAll('disp')},'Perfil guardado').then(()=>{document.activeElement?.blur();render()})}
+  if(e.target.id==='fP'){const fd=new FormData(e.target);track('perfil_guardado');guardar('perfiles/'+me,{apodo:fd.get('apodo').trim(),genero:fd.get('genero'),cat:fd.get('cat').trim(),wa:fd.get('wa').trim(),pos:fd.get('pos'),tipos:fd.getAll('tipos'),tipo:'',disp:fd.getAll('disp'),localidad:(fd.get('localidad')||'').trim().slice(0,40),listado:fd.get('listado')==='on'},'Perfil guardado').then(()=>{document.activeElement?.blur();render()})}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='fTxt'){ui.fTxt=e.target.value;render()}
+  if(e.target.id==='jTxt'){ui.jTxt=e.target.value;render()}
+  if(e.target.id==='gBus'){ui.gBus=e.target.value;render()}
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='fDia'){ui.fDia=e.target.value;render()}
   if(e.target.id==='fFor'){ui.fFor=e.target.value;render()}
   if(['pD','pR','pI'].includes(e.target.id)){const b=$('#pPub');if(b)b.disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1}
   if(e.target.id==='fClub'){ui.fClub=e.target.value;render()}
-  if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden)o.querySelector('input').focus()}
+  if(e.target.id==='fLoc'){ui.fLoc=e.target.value;ui.fClub='';render()}
+  if(['jGen','jCat','jPos'].includes(e.target.id)){ui[e.target.id]=e.target.value;render()}
+  if(e.target.id==='locSel'){const v=e.target.value;$('#clubSel').innerHTML=clubOpts(v,v==='__otra'?'__otra':'');const o=$('#otraClub');o.hidden=v!=='__otra';if(v==='__otra'){$('#zonaNueva').value='';o.querySelector('input').focus()}}
+  if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden){const l=$('#locSel').value;if(l&&l!=='__otra')$('#zonaNueva').value=l;o.querySelector('input').focus()}}
 });
-function ruta(){if(!lectura)$('#aviso').hidden=true;const h=location.hash.slice(1);view=['faltan','paravos','fijos','mios','perfil'].includes(h)?h:'faltan';ui.falta=null;ui.borrar=null;render()}
+function ruta(){if(!lectura)$('#aviso').hidden=true;const h=location.hash.slice(1);if(h.startsWith('unirse-')){view='unirse';ui.unirse=h.slice(7)}else view=['faltan','paravos','grupos','fijos','jugadores','mios','perfil'].includes(h)?h:'faltan';ui.grupo=null;ui.falta=null;ui.borrar=null;render()}
 addEventListener('hashchange',ruta);
 document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===(location.hash.slice(1)||'faltan'))a.setAttribute('aria-current','page')});
 
@@ -554,11 +744,14 @@ function arrancar(){
   if(arrancado)return;arrancado=true;
   db=TPBackend.db;
   const timer=setTimeout(()=>{if(!ready)status('Está tardando en conectar… Revisá tu conexión a internet.')},10000);
-  const pend=new Set(['turnos','lugares','anot','perfiles','clubes','priv']);
+  const pend=new Set(['turnos','lugares','anot','perfiles','clubes','unirse','priv','gOwn','gMem']);
   const listo=k=>{pend.delete(k);if(!pend.size&&!ready){ready=true;clearTimeout(timer);ruta()}else render()};
-  for(const k of ['turnos','lugares','anot','perfiles','clubes']){
+  for(const k of ['turnos','lugares','anot','perfiles','clubes','unirse']){
     db.collection(k).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[k]=o;listo(k)},()=>listo(k));
   }
+  const mezclar=()=>{S.grupos={...S.gOwn,...S.gMem}};
+  const gq=(k,campo,op)=>db.query('grupos',campo,op,me).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[k]=o;mezclar();listo(k)},()=>listo(k));
+  gq('gOwn','own','==');gq('gMem','miembros','array-contains');
   db.doc('privados/'+me).onSnapshot(s=>{S.priv=s.exists?(s.data().items||[]):[];listo('priv')},()=>listo('priv'));
 }
 (function(){
