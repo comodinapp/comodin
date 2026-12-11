@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Turnos de pádel</title>
+<title>Comodín · Turnos de pádel</title>
 <meta name="description" content="Los turnos fijos de pádel de todos los clubes de la zona en un solo lugar. ¿Te falta alguien? Publicalo y se anota quien quiera.">
 <meta name="theme-color" content="#1652c4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -49,17 +49,17 @@ nav a[aria-current=page] .n{background:#0d1b3322}
 </style>
 <header><div class="wrap">
   <div style="flex:1">
-    <h1>Turnos de pádel</h1>
+    <h1>Comodín</h1>
     <div class="yo" id="yo" hidden><span id="yoNom"></span><button type="button" class="salir" data-a="salir">Salir</button></div>
-    <p>Los turnos fijos de todos los clubes, en un solo lugar. Femeninos, mixtos y masculinos. ¿Te falta alguien? Lo publicás acá y se anota quien quiera.</p>
+    <p>¿Te falta uno? Siempre hay un comodín. Los turnos fijos de todos los clubes en un solo lugar: publicás lo que te falta y se suma quien pueda.</p>
   </div>
-  <svg viewBox="0 0 150 110" aria-hidden="true">
-    <rect x="8" y="6" width="134" height="98" rx="6" fill="#0e3a8f"/>
-    <rect x="16" y="14" width="118" height="82" fill="#2a6ae0" stroke="#fff" stroke-width="2"/>
-    <line x1="75" y1="10" x2="75" y2="100" stroke="#fff" stroke-width="3" opacity=".85"/>
-    <line x1="38" y1="14" x2="38" y2="96" stroke="#fff" stroke-width="1.6"/><line x1="112" y1="14" x2="112" y2="96" stroke="#fff" stroke-width="1.6"/>
-    <line x1="38" y1="55" x2="112" y2="55" stroke="#fff" stroke-width="1.6"/>
-    <circle cx="98" cy="36" r="7" fill="#d4f24a"/><path d="M92 33q6 4 12 0" stroke="#9db51c" stroke-width="1.4" fill="none"/>
+  <svg viewBox="0 0 150 130" aria-hidden="true">
+    <g transform="rotate(-10 60 65)"><rect x="22" y="14" width="72" height="104" rx="9" fill="#0e3a8f" opacity=".6"/></g>
+    <g transform="rotate(8 85 65)"><rect x="48" y="10" width="78" height="110" rx="10" fill="#fff"/>
+      <rect x="58" y="34" width="58" height="62" rx="3" fill="#2a6ae0"/><line x1="87" y1="30" x2="87" y2="100" stroke="#fff" stroke-width="2.4"/>
+      <line x1="58" y1="65" x2="116" y2="65" stroke="#fff" stroke-width="1.4"/><circle cx="102" cy="48" r="6" fill="#d4f24a"/>
+      <text x="56" y="28" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1652c4">C</text>
+      <text x="118" y="114" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#1652c4" text-anchor="end">C</text></g>
   </svg>
 </div></header>
 <nav><div class="wrap" id="tabs">
@@ -238,7 +238,7 @@ function cardLugar(l,ids){
     if(mia.e==='ok')estado='<div class="estado ok">¡Confirmado! '+esc(nombre(l.own))+' aceptó tu lugar de '+esc(posTxt(mia.p))+'.</div>';
     else if(mia.e==='rech')estado='<div class="estado no">Esta vez no quedó lugar para vos.</div>';
     else estado='<div class="estado">Pediste lugar de '+esc(posTxt(mia.p))+'. Esperando el OK de '+esc(nombre(l.own))+'.</div>';
-    const w=mia.e==='pend'&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'!\nTe pedí lugar'+(mia.p!=='indistinto'?' de '+POS[mia.p]:'')+' en tu turno del '+turnoTxt(l)+' en Turnos de pádel 🎾\n¿Me confirmás?\n'+yoNom);
+    const w=mia.e==='pend'&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'!\nTe pedí lugar'+(mia.p!=='indistinto'?' de '+POS[mia.p]:'')+' en tu turno del '+turnoTxt(l)+' en Comodín 🎾\n¿Me confirmás?\n'+yoNom);
     acts=(w?'<a class="pri btn" href="'+esc(w)+'" target="_blank" rel="noopener">Avisarle por WhatsApp</a>':'')+(mia.e!=='rech'?'<button class="sec" data-a="bajo" data-k="'+esc(l.key)+'">'+(mia.e==='ok'?'Me bajo':'Cancelar pedido')+'</button>':'');
   }
   else if(!me){}
@@ -248,7 +248,7 @@ function cardLugar(l,ids){
     if(c.d+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="drive" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de drive</button>';
     if(c.r+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="reves" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de revés</button>';
   }
-  const wa=!mia&&!mio&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'! Vi tu búsqueda para el '+turnoTxt(l)+' en Turnos de pádel. Te quería consultar: ');
+  const wa=!mia&&!mio&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'! Vi tu búsqueda para el '+turnoTxt(l)+' en Comodín. Te quería consultar: ');
   if(wa)acts+='<a class="wa" href="'+esc(wa)+'" target="_blank" rel="noopener">Consultarle por WhatsApp</a>';
   const chips=c.t?[c.d&&faltaTxt(c.d,'drive'),c.r&&faltaTxt(c.r,'reves'),c.i&&faltaTxt(c.i,'indistinto')].filter(Boolean).map(t=>'<span class="chip hot">'+esc(t)+'</span>').join(''):'<span class="chip hot">Completo</span>';
   const persona=a=>{const t=esc((a.u===me?'vos':nombre(a.u))+' ('+posTxt(a.p)+')'),w=mio&&waLink(S.perfiles[a.u]?.wa,'¡Hola '+nombre(a.u)+'! Te escribo por tu pedido para mi turno del '+turnoTxt(l)+'.'+(a.e==='ok'?'\nEstá confirmado!':''));return w?'<a class="wa" href="'+esc(w)+'" target="_blank" rel="noopener">'+t+'</a>':t};
@@ -295,7 +295,7 @@ function banner(n){const e=$('#aviso');e.querySelector('span').textContent=n===1
 async function copiarAviso(key){
   const l=abiertas().find(x=>x.key===key);if(!l)return;const c=cupos(l,anotadas(key));
   const falta=[c.d&&faltaTxt(c.d,'drive'),c.r&&faltaTxt(c.r,'reves'),c.i&&faltaTxt(c.i,'indistinto')].filter(Boolean).join(', ');
-  const t='🎾 '+(falta||'Busco gente')+' · '+fFecha(l.fecha)+' '+l.hora+' · '+l.club+(l.zona?' ('+l.zona+')':'')+' · '+l.formato+(l.cat?' '+l.cat:'')+(l.nota?'\n'+l.nota:'')+'\nAnotate en Turnos de pádel 🙌\n'+location.origin+location.pathname;
+  const t='🎾 '+(falta||'Busco gente')+' · '+fFecha(l.fecha)+' '+l.hora+' · '+l.club+(l.zona?' ('+l.zona+')':'')+' · '+l.formato+(l.cat?' '+l.cat:'')+(l.nota?'\n'+l.nota:'')+'\nAnotate en Comodín 🙌\n'+location.origin+location.pathname;
   try{await navigator.clipboard.writeText(t);toast('Aviso copiado, pegalo en el grupo')}catch(e){toast('No se pudo copiar')}
 }
 
@@ -540,7 +540,7 @@ document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===(location.hash
 /* ---------- arranque ---------- */
 const enApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent);
 function pantallaLogin(err){
-  $('#app').innerHTML='<div class="login"><h2>Entrá para ver los turnos</h2><p>Usamos tu cuenta de Google solo para saber quién sos. No publicamos nada en tu nombre.</p>'+
+  $('#app').innerHTML='<div class="login"><h2>Entrá a Comodín</h2><p>Usamos tu cuenta de Google solo para saber quién sos. No publicamos nada en tu nombre.</p>'+
     (enApp?'<div class="aviso">Estás dentro de WhatsApp u otra app, y Google no deja iniciar sesión desde ahí. Tocá los tres puntitos (⋮) o el ícono de compartir y elegí <strong>Abrir en el navegador</strong> (Chrome o Safari).</div><button class="sec" data-a="copiarLink">Copiar link</button>':'')+
     '<button class="pri google" data-a="login"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</button>'+
     (err?'<p class="hint">'+esc(err)+'</p>':'')+'</div>';

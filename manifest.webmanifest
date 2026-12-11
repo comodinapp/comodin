@@ -1,7 +1,7 @@
 {
-  "name": "Turnos de pádel",
-  "short_name": "Turnos pádel",
-  "description": "Los turnos fijos de pádel de todos los clubes de la zona en un solo lugar.",
+  "name": "Comodín",
+  "short_name": "Comodín",
+  "description": "¿Te falta uno? Siempre hay un comodín. Turnos fijos y búsquedas de jugadores de todos los clubes de la zona.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
-# Turnos de pádel
+# Comodín
 
-Los turnos fijos de pádel de todos los clubes de la zona en un solo lugar. Cuando falta alguien, se publica la búsqueda y se suma quien quiera, con aprobación de quien publica.
+¿Te falta uno? Siempre hay un comodín. Los turnos fijos de pádel de todos los clubes de la zona en un solo lugar. Cuando falta alguien, se publica la búsqueda y se suma quien quiera, con aprobación de quien publica.
 
 - **Login:** Google, con Firebase Authentication.
 - **Datos:** Cloud Firestore. Las reglas de seguridad están en `firestore.rules`.
