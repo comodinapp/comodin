@@ -290,7 +290,7 @@ function cardLugar(l,ids){
     if(c.d+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="drive" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de drive</button>';
     if(c.r+c.i>0)acts+='<button class="pri" data-a="anoto" data-p="reves" data-k="'+esc(l.key)+'" data-f="'+esc(l.fecha)+'">Pedir lugar de revés</button>';
   }
-  const wa=!mia&&!mio&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'! Vi tu búsqueda para el '+turnoTxt(l)+' en Comodín. Te quería consultar: ');
+  const wa=!mia&&!mio&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'! Vi tu búsqueda para el '+turnoTxt(l)+' en Comodín. Estoy para sumarme, ¿me confirmás?');
   if(wa)acts+='<a class="wa" href="'+esc(wa)+'" target="_blank" rel="noopener">Consultarle por WhatsApp</a>';
   const chips=c.t?[c.d&&faltaTxt(c.d,'drive'),c.r&&faltaTxt(c.r,'reves'),c.i&&faltaTxt(c.i,'indistinto')].filter(Boolean).map(t=>'<span class="chip hot">'+esc(t)+'</span>').join(''):'<span class="chip hot">Completo</span>';
   const persona=a=>{const t=esc((a.u===me?'vos':nombre(a.u))+' ('+posTxt(a.p)+')'),w=mio&&waLink(S.perfiles[a.u]?.wa,'¡Hola '+nombre(a.u)+'! Te escribo por tu pedido para mi turno del '+turnoTxt(l)+'.'+(a.e==='ok'?'\nEstá confirmado!':''));return w?'<a class="wa" href="'+esc(w)+'" target="_blank" rel="noopener">'+t+'</a>':t};
