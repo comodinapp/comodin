@@ -14,7 +14,7 @@ window.TPBackend={
   async login(){
     const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await signInWithPopup(auth,p)}
-    catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await signInWithRedirect(auth,p);else if(e.code!=='auth/popup-closed-by-user')throw e}
+    catch(e){if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;throw e}
   },
   logout(){return signOut(auth)},
   db:{
