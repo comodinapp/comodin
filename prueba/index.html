@@ -215,12 +215,14 @@ const CATS_T=['Principiantes','8va','7ma','6ta','5ta','4ta','3ra','2da','1ra','8
 const catSel=(lista,v,req,vacio)=>'<select name="cat"'+(req?' required':'')+'>'+'<option value=""'+(v?'':' selected')+(req?' disabled':'')+'>'+vacio+'</option>'+
   (v&&!lista.includes(v)?'<option selected>'+esc(v)+'</option>':'')+lista.map(c=>'<option'+(c===v?' selected':'')+'>'+c+'</option>').join('')+'</select>';
 const waLink=(t,msg)=>{const d=String(t||'').replace(/\D/g,'');return d.length>=8?'https://wa.me/'+d+(msg?'?text='+encodeURIComponent(msg):''):''};
-const perfilOk=id=>{const p=S.perfiles[id]||{};return !!(p.apodo&&p.genero&&p.cat&&waLink(p.wa))};
+const alias=p=>(p&&(p.apodo||p.nombre))||'';
+const completo=p=>p?([p.nombre,p.apellido].filter(Boolean).join(' ')||p.apodo||''):'';
+const perfilOk=id=>{const p=S.perfiles[id]||{};return !!(p.nombre&&p.apellido&&p.genero&&p.cat&&waLink(p.wa))};
 const generoOk=(l,id)=>{const g=S.perfiles[id]?.genero;return l.formato==='Femenino'?g==='Mujer':l.formato==='Masculino'?g==='Hombre':true};
 const turnoTxt=l=>fFecha(l.fecha)+' '+l.hora+' en '+l.club+(l.zona?' ('+l.zona+')':'');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
 
-let nomGoogle='',lectura=false,db=null,user=null,me=null,view='faltan',ready=false;
+let nomGoogle='',apeGoogle='',lectura=false,db=null,user=null,me=null,view='faltan',ready=false;
 const S={turnos:{},lugares:{},anot:{},perfiles:{},clubes:{},unirse:{},grupos:{},gOwn:{},gMem:{},priv:[]};
 const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:'',fLoc:'',jTxt:'',jGen:'',jCat:'',jPos:'',grupo:null,gBus:'',unirse:''};
 const CLUBES_BASE=[["Castelar", "Búfalo Paddle Courts", "Hipólito Bouchard 1731", ""], ["Castelar", "Castelar Tenis y Pádel", "Gral. Munilla 2153", ""], ["Castelar", "The Padel Club Castelar", "Salvador Curutchet 3000", ""], ["El Palomar", "Sport Padel", "Ing. Guillermo Marconi 1624", ""], ["El Palomar", "Vilanova Padel", "Cacique Coliqueo 1041", ""], ["Francisco Álvarez", "Back to Padel Social Club", "Jacinto Verdaguer 1033", ""], ["Francisco Álvarez", "El Corralón FP", "Semana de Mayo 1035", ""], ["Francisco Álvarez", "Le Club Padel", "Av. Gral. San Martín 7300", ""], ["General Rodríguez", "3+1 Padel", "Caporale 251", ""], ["General Rodríguez", "Belgrano Padel", "Belgrano 463", ""], ["General Rodríguez", "El Predio", "Colectora Sur Acceso Oeste y Los Granados", ""], ["General Rodríguez", "Gambeteando Pádel y Fútbol", "Acceso Oeste", ""], ["General Rodríguez", "Gioco Padel Club", "Carola Lorenzini", "https://maps.app.goo.gl/GBiPET5zFdthiVt58"], ["General Rodríguez", "Inicio Padel", "", ""], ["General Rodríguez", "Padel PAC", "French 983", ""], ["General Rodríguez", "Pampa", "Ruta 28 km 1", ""], ["General Rodríguez", "Renato Padel", "Pres. Arturo Frondizi 350", ""], ["General Rodríguez", "Ventaja Padel", "Francisco Muñoz 1766", ""], ["Haedo", "Ultimate Padel", "Dr. Luis Güemes 369", ""], ["Ituzaingó", "Arena Padel Barcala", "Av. Pres. Perón 7243", ""], ["Ituzaingó", "BON Padel Parque Leloir", "Cerrito 1107", ""], ["Ituzaingó", "Club Leloir Tenis", "La Coyunda 2324", ""], ["Ituzaingó", "Club West Open", "Bacacay 1102", ""], ["Ituzaingó", "Complejo Solana", "Las Tacuaras 2975", ""], ["Ituzaingó", "De Tako Fútbol Padel Club", "Gral. José María Paz 214", ""], ["Ituzaingó", "El Palmar", "Av. Rivadavia 23332", ""], ["Ituzaingó", "Lasaigues Padel Leloir", "De la Tradición 2042", ""], ["Ituzaingó", "Los Álamos", "Laprida 442", ""], ["Ituzaingó", "Pádel Cariló", "Gral. Pinto 2585", ""], ["Ituzaingó", "Padel Inn", "Manuel Acevedo 47", ""], ["Ituzaingó", "Pádel La Casona", "Cuyo 117", ""], ["Ituzaingó", "Pasing", "Cnel. Rafael Hortiguera 1568", ""], ["Ituzaingó", "Peak Padel", "Colectora Sur Acceso Oeste 6828", ""], ["Ituzaingó", "Samaa Pádel", "Av. Rivadavia 22800", ""], ["Ituzaingó", "Shangrilá", "", ""], ["La Reja", "Aleph Sport", "Reverendo Padre Fahy 1635", ""], ["La Reja", "Club de Pádel Dos Leones", "Belisario Roldán 1600", ""], ["La Reja", "Gioco", "", ""], ["La Reja", "Shark Padel Club", "Azteca 1575", ""], ["La Reja", "TigerPadel La Reja", "Colectora Gaona km 41", ""], ["Luján", "Ac Padel Club", "Sta. Elena 998", ""], ["Luján", "Álamos Padel Club", "Leopoldo Lugones", ""], ["Luján", "Drop Pádel Club", "San Roque 961", ""], ["Luján", "Elite Padel", "Las Acacias 520", ""], ["Luján", "LTC Padel", "Colón 550", ""], ["Luján", "Luján Padel Center", "Av. Fray Manuel de Torres 2346", ""], ["Luján", "My Padel", "Fray Manuel de Torres y Luis Gogna", ""], ["Luján", "Paddle San Bernardo", "Joaquín V. González 530", ""], ["Luján", "Padel Club Ferro", "Hipólito Yrigoyen 1200", ""], ["Luján", "Padel La Paleta", "Adolfo Alsina 2761", ""], ["Luján", "Panamá Padel", "Caseros 1519", ""], ["Luján", "Rebote Padel", "", ""], ["Luján", "Shad Padel", "Fray Manuel de Torres 2208", ""], ["Luján", "Z Pádel", "Los 33 Orientales 110", ""], ["Merlo", "Bosques Centro de Pádel", "Osorio 1481", ""], ["Merlo", "El Descuelgue Padel", "Ayacucho 725", ""], ["Merlo", "El Encuentro", "Tonelero 650", ""], ["Merlo", "El Viejo Molino", "9 de Julio 639", ""], ["Merlo", "Genesis Padel", "Ángel Vicente Peñaloza 3485", ""], ["Merlo", "La Cantera", "Av. de la Unión 1825", ""], ["Merlo", "Lucky Pádel", "París 1288", ""], ["Merlo", "Nuevo Oasis Fútbol y Pádel", "Santiago del Estero 2151", ""], ["Merlo", "Oasis Padel Club", "Espejo y Portela", ""], ["Merlo", "Padel Falta1", "Ferrari", ""], ["Merlo", "Padel Krag", "Empedrado 480", ""], ["Merlo", "Penta Padel", "Av. Patricios 6316", ""], ["Merlo", "Retos Pádel", "Montiel 2673", ""], ["Merlo", "Yael Club", "F. J. Goya 2442", ""], ["Moreno", "La Plazoleta Padel", "Dr. Eduardo Asconape 386", ""], ["Moreno", "Las Leñas", "Av. Bartolomé Mitre 2065", ""], ["Moreno", "Los Pinos Paddle", "Gral. Güemes 451", ""], ["Moreno", "Padel HOM", "Faraday 2847", ""], ["Moreno", "RedFit Padel Nine", "Victorica 1128", ""], ["Morón", "Arena Padel", "Av. Eva Perón 2270", ""], ["Morón", "Bunker Padel", "Carlos Pellegrini 823", ""], ["Morón", "Club Padel Pro", "Córdoba 849", ""], ["Morón", "Complejo Boxxu", "Córdoba 901", ""], ["Morón", "Nivel Uno Padel", "Juan José Paso 234", ""], ["Morón", "Nivel Uno Padel La Casona", "Int. Abel Costa 770", ""], ["Morón", "The Padel LAB", "Av. Rivadavia 17663", ""], ["Paso del Rey", "Pádel LP Zona Oeste", "Padre Varvello 4427", ""], ["Paso del Rey", "Zapiola Padel", "Padre Varvello 4000", ""], ["Pontevedra", "PPF Arenar R21", "Av. Otero 622", ""], ["San Antonio de Padua", "4x4 Padel", "Entre Ríos 234", ""], ["San Antonio de Padua", "Aruba Fútbol y Paddle", "Nobel 600", ""], ["San Antonio de Padua", "PadelHaus Padua", "11 de Noviembre 1055", ""], ["Trujui", "Donati Padel", "Ecuador 8800", ""], ["Trujui", "La Sodería Pádel Club", "Gral. Oribe 1302", ""]];
@@ -235,7 +237,7 @@ const localidades=()=>[...new Set(clubes().map(c=>c.z))];
 const clubDe=x=>clubes().find(c=>norm(c.n+c.z)===norm(x.club+(x.zona||'')));
 const nombres={};
 
-function nombre(id){return (S.perfiles[id]?.apodo)||nombres[id]||'Alguien'}
+function nombre(id){return alias(S.perfiles[id])||nombres[id]||'Alguien'}
 async function resolver(ids){return;
   const f=ids.filter(i=>i&&!(i in nombres));if(!f.length||!user?.profiles)return;
   f.forEach(i=>nombres[i]='');
@@ -287,7 +289,7 @@ function cardLugar(l,ids){
   const dg=l.g?' data-g="'+esc(l.g)+'"':'';
   if(mio)acts=(l.g?'':'<button class="sec" data-a="copiar" data-k="'+esc(l.key)+'">Copiar aviso para WhatsApp</button>')+'<button class="dan" data-a="cerrar" data-id="'+esc(l.id)+'"'+dg+'>Cerrar búsqueda</button>';
   else if(mia){
-    const yoNom=S.perfiles[me]?.apodo||'';
+    const yoNom=alias(S.perfiles[me]);
     if(mia.e==='ok')estado='<div class="estado ok">¡Confirmado! '+esc(nombre(l.own))+' aceptó tu lugar de '+esc(posTxt(mia.p))+'.</div>';
     else if(mia.e==='rech')estado='<div class="estado no">Esta vez no quedó lugar para vos.</div>';
     else estado='<div class="estado">Pediste lugar de '+esc(posTxt(mia.p))+'. Esperando el OK de '+esc(nombre(l.own))+'.</div>';
@@ -466,8 +468,10 @@ function vMios(){
 
 function vPerfil(){
   const p=S.perfiles[me]||{};
-  return '<form class="f" id="fP"><h3>Mi perfil</h3><p class="hint" style="grid-column:1/-1;margin:0">Así te ven los demás en el tablero. Para anotarte en un turno necesitás completar nombre, género, categoría y WhatsApp: así quien publica sabe quién se suma y puede escribirte.</p>'+(me&&!perfilOk(me)?'<div class="aviso" style="grid-column:1/-1">Completá tu perfil para poder anotarte en los turnos.</div>':'')+
-  '<label>Cómo te llamamos<input name="apodo" required maxlength="30" value="'+esc(p.apodo||nomGoogle)+'" placeholder="Tu nombre o apodo"></label>'+
+  return '<form class="f" id="fP"><h3>Mi perfil</h3><p class="hint" style="grid-column:1/-1;margin:0">Así te ven los demás en el tablero. Para anotarte en un turno necesitás completar nombre, apellido, género, categoría y WhatsApp: así quien publica sabe quién se suma y puede escribirte.</p>'+(me&&!perfilOk(me)?'<div class="aviso" style="grid-column:1/-1">Completá tu perfil para poder anotarte en los turnos.</div>':'')+
+  '<label>Nombre<input name="nombre" required maxlength="30" autocomplete="given-name" value="'+esc(p.nombre||nomGoogle)+'" placeholder="Ej: Mariana"></label>'+
+  '<label>Apellido<input name="apellido" required maxlength="40" autocomplete="family-name" value="'+esc(p.apellido||apeGoogle)+'" placeholder="Ej: Tristán"></label>'+
+  '<label class="w">Apodo <span class="hint">(opcional, es como te ven los demás en la app)</span><input name="apodo" maxlength="30" value="'+esc(p.apodo||'')+'" placeholder="Ej: Marian"></label>'+
   '<label>Género<select name="genero" required>'+[['','Elegí'],['Mujer','Mujer'],['Hombre','Hombre']].map(([v,l])=>'<option value="'+v+'"'+((p.genero||'')===v?' selected':'')+(v?'':' disabled')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Tu categoría'+catSel(CATS,p.cat||'',true,'Elegí')+'</label>'+
   '<label>Juego de<select name="pos">'+[['indistinto','Las dos (indistinto)'],['drive','Drive'],['reves','Revés']].map(([v,l])=>'<option value="'+v+'"'+((p.pos||'indistinto')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
@@ -485,14 +489,14 @@ function vPerfil(){
 /* ---------- jugadores ---------- */
 function vJugadores(){
   const q=norm(ui.jTxt);
-  let ps=Object.entries(S.perfiles).filter(([u,p])=>p&&p.apodo&&p.listado!==false);
+  let ps=Object.entries(S.perfiles).filter(([u,p])=>p&&alias(p)&&p.listado!==false);
   const total=ps.length;
-  ps=ps.filter(([u,p])=>(!q||norm(p.apodo+' '+(p.localidad||'')).includes(q))&&(!ui.jGen||p.genero===ui.jGen)&&(!ui.jCat||p.cat===ui.jCat)&&(!ui.jPos||(p.pos||'indistinto')===ui.jPos))
-    .sort((a,b)=>a[1].apodo.localeCompare(b[1].apodo,'es'));
+  ps=ps.filter(([u,p])=>(!q||norm(completo(p)+' '+(p.apodo||'')+' '+(p.localidad||'')).includes(q))&&(!ui.jGen||p.genero===ui.jGen)&&(!ui.jCat||p.cat===ui.jCat)&&(!ui.jPos||(p.pos||'indistinto')===ui.jPos))
+    .sort((a,b)=>alias(a[1]).localeCompare(alias(b[1]),'es'));
   const opt=(v,l,s)=>'<option value="'+esc(v)+'"'+(s===v?' selected':'')+'>'+esc(l)+'</option>';
   const fila=([u,p])=>{
     const tipos=(p.tipos||[]).join(' · ');
-    return '<div class="jug"><div class="av">'+esc((p.apodo||'?').slice(0,1).toUpperCase())+'</div><div><strong>'+esc(p.apodo)+(u===me?' (vos)':'')+'</strong>'+
+    return '<div class="jug"><div class="av">'+esc((alias(p)||'?').slice(0,1).toUpperCase())+'</div><div><strong>'+esc(completo(p))+(u===me?' (vos)':'')+'</strong>'+(p.apodo&&p.nombre&&norm(p.apodo)!==norm(p.nombre)?' <span class="hint">“'+esc(p.apodo)+'”</span>':'')+
       '<div class="meta">'+[p.localidad,p.genero].filter(Boolean).map(esc).join(' · ')+'</div>'+
       '<div class="chips">'+(p.cat?'<span class="chip">'+esc(p.cat)+'</span>':'')+'<span class="chip">'+esc(p.pos==='drive'?'Drive':p.pos==='reves'?'Revés':'Drive y revés')+'</span>'+(tipos?'<span class="chip">'+esc(tipos)+'</span>':'')+'</div></div></div>';
   };
@@ -532,14 +536,14 @@ async function rechazarUnirse(tid,u){
 function panelGrupo(t){
   const gid=gidDe(t),g=S.grupos[gid]||{},mi=g.miembros||[],ped=pedidosUnirse(gid);
   const q=norm(ui.gBus);
-  const cand=Object.entries(S.perfiles).filter(([u,p])=>u!==me&&p&&p.apodo&&p.listado!==false&&!mi.includes(u)&&(!q||norm(p.apodo+' '+(p.localidad||'')).includes(q))).sort((a,b)=>a[1].apodo.localeCompare(b[1].apodo,'es')).slice(0,8);
+  const cand=Object.entries(S.perfiles).filter(([u,p])=>u!==me&&p&&alias(p)&&p.listado!==false&&!mi.includes(u)&&(!q||norm(completo(p)+' '+(p.apodo||'')+' '+(p.localidad||'')).includes(q))).sort((a,b)=>alias(a[1]).localeCompare(alias(b[1]),'es')).slice(0,8);
   const link=linkUnirse(gid);
   const msg='¡Hola! Te sumo a mi grupo de pádel en Comodín para el turno de los '+DIAS[t.dia].toLowerCase()+' '+t.hora+' en '+t.club+'. Entrá desde acá (abrilo en Chrome o Safari) 🎾\n'+link;
   return '<div class="panel"><strong>Tu grupo para este turno</strong><span class="hint">Los integrantes ven el turno en “Mis grupos” y, cuando te falta alguien, podés buscar solo entre ellos.</span>'+
     (mi.length?'<div class="chips">'+mi.map(u=>'<span class="chip miem">'+esc(nombre(u))+'<button type="button" aria-label="Quitar a '+esc(nombre(u))+'" data-a="quitarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">×</button></span>').join('')+'</div>':'<span class="hint">Todavía no sumaste a nadie.</span>')+
     (ped.length?'<div class="pedidos"><strong>Pidieron sumarse con tu link</strong>'+ped.map(u=>'<div class="ped"><span>'+esc(nombre(u))+'</span><span class="pb"><button class="pri" data-a="sumarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">Aceptar</button><button class="sec" data-a="rechUnirse" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">No</button></span></div>').join('')+'</div>':'')+
     '<label>Sumar desde Jugadores<input id="gBus" placeholder="Buscá por nombre" value="'+esc(ui.gBus)+'"></label>'+
-    (cand.length?'<div class="cands">'+cand.map(([u,p])=>'<button type="button" class="sec" data-a="sumarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">+ '+esc(p.apodo)+(p.cat?' · '+esc(p.cat):'')+'</button>').join('')+'</div>':'<span class="hint">'+(q?'No encontramos a nadie con ese nombre.':'No hay más jugadores para sumar.')+'</span>')+
+    (cand.length?'<div class="cands">'+cand.map(([u,p])=>'<button type="button" class="sec" data-a="sumarMiembro" data-id="'+esc(t.id)+'" data-u="'+esc(u)+'">+ '+esc(completo(p))+(p.cat?' · '+esc(p.cat):'')+'</button>').join('')+'</div>':'<span class="hint">'+(q?'No encontramos a nadie con ese nombre.':'No hay más jugadores para sumar.')+'</span>')+
     '<span class="hint">¿No está registrado? Mandale el link y, cuando entre, te llega su pedido para aceptarlo.</span>'+
     '<div class="acts" style="margin:0"><a class="pri btn" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Invitar por WhatsApp</a><button class="sec" data-a="copiarUnirse" data-l="'+esc(link)+'">Copiar link</button><button class="sec" data-a="cerrarGrupo">Listo</button></div></div>';
 }
@@ -637,14 +641,14 @@ function juegaPrevio(t){
 }
 function panelJuegan(t){
   const lista=ui.juegan||[];
-  const nombresP=Object.entries(S.perfiles).filter(([u,p])=>p&&p.apodo&&u!==me).map(([,p])=>p.apodo);
+  const nombresP=Object.entries(S.perfiles).filter(([u,p])=>p&&alias(p)&&u!==me).map(([,p])=>completo(p));
   return '<div class="juegan"><strong>¿Quiénes ya juegan?</strong><span class="hint">Así quien se anote sabe con quién va a jugar. Sumá a los que vienen seguro: de Jugadores o escribiendo el nombre.</span>'+
     '<div class="chips">'+lista.map((j,i)=>'<span class="chip miem">'+esc(jugTxt(j))+'<button type="button" aria-label="Quitar" data-a="jQuitar" data-i="'+i+'">×</button></span>').join('')+'</div>'+
     '<div class="jadd"><input id="jIn" list="jList" maxlength="30" placeholder="Nombre"><datalist id="jList">'+nombresP.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><button type="button" class="sec" data-a="jSumar">Sumar</button></div></div>';
 }
 function jSumar(){
   const v=($('#jIn').value||'').trim();if(!v)return;
-  const hit=Object.entries(S.perfiles).find(([u,p])=>p&&p.apodo&&norm(p.apodo)===norm(v));
+  const hit=Object.entries(S.perfiles).find(([u,p])=>p&&alias(p)&&(norm(completo(p))===norm(v)||norm(alias(p))===norm(v)));
   const j=hit?{u:hit[0]}:{n:v.slice(0,30)};
   ui.juegan=ui.juegan||[];
   if(ui.juegan.some(x=>(j.u&&x.u===j.u)||(j.n&&norm(x.n)===norm(j.n)))){toast('Ya está en la lista');return}
@@ -783,7 +787,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='fT')guardarTurno(e.target);
-  if(e.target.id==='fP'){const fd=new FormData(e.target);track('perfil_guardado');guardar('perfiles/'+me,{apodo:fd.get('apodo').trim(),genero:fd.get('genero'),cat:fd.get('cat').trim(),wa:fd.get('wa').trim(),pos:fd.get('pos'),tipos:fd.getAll('tipos'),tipo:'',disp:fd.getAll('disp'),localidad:(fd.get('localidad')||'').trim().slice(0,40),listado:fd.get('listado')==='on'},'Perfil guardado').then(()=>{document.activeElement?.blur();render()})}
+  if(e.target.id==='fP'){const fd=new FormData(e.target);track('perfil_guardado');guardar('perfiles/'+me,{nombre:(fd.get('nombre')||'').trim().slice(0,30),apellido:(fd.get('apellido')||'').trim().slice(0,40),apodo:(fd.get('apodo')||'').trim().slice(0,30),genero:fd.get('genero'),cat:fd.get('cat').trim(),wa:fd.get('wa').trim(),pos:fd.get('pos'),tipos:fd.getAll('tipos'),tipo:'',disp:fd.getAll('disp'),localidad:(fd.get('localidad')||'').trim().slice(0,40),listado:fd.get('listado')==='on'},'Perfil guardado').then(()=>{document.activeElement?.blur();render()})}
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='jIn'&&e.key==='Enter'){e.preventDefault();jSumar()}});
 document.addEventListener('input',e=>{
@@ -843,7 +847,7 @@ function arrancar(){
   TPBackend.onUser(u=>{
     if(!u){if(arrancado){location.reload();return}$('#yo').hidden=true;pantallaLogin();return}
     if(me&&me!==u.uid){location.reload();return}
-    me=u.uid;nomGoogle=(u.displayName||'').split(' ')[0];
+    me=u.uid;{const ps=(u.displayName||'').trim().split(/\s+/);nomGoogle=ps[0]||'';apeGoogle=ps.slice(1).join(' ')}
     $('#yoNom').textContent=u.displayName||u.email||'';$('#yo').hidden=false;
     if(!arrancado){track('login');status('Cargando turnos…');arrancar()}
   });
