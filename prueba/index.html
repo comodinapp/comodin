@@ -45,6 +45,7 @@ header h1{font-size:clamp(38px,10vw,48px);line-height:1;color:#0E4A3A}
 header p{margin:8px 0 0;font-size:11px;font-weight:600;letter-spacing:1px;color:#55645D}
 header .yo{display:flex;gap:10px;align-items:center;font-size:14px;color:#F6F1E7}header .yo[hidden]{display:none}.salir{min-height:32px;padding:0 12px;background:#F6F1E7;color:#0E4A3A;font-size:14px}
 header svg{flex:none;width:58px;height:auto}
+header p.bajada{margin:12px 0 0;max-width:44ch;font-size:15px;font-weight:400;letter-spacing:0;line-height:1.45;color:#E6EDF8}
 .topbar{display:none}
 #tabs{display:flex;flex-direction:column;gap:4px}
 #tabs a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d9e5ff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500;font-size:15px;min-height:44px}
@@ -64,7 +65,7 @@ header svg{flex:none;width:58px;height:auto}
   .velo{position:fixed;inset:0;background:#0009;z-index:7;opacity:0;pointer-events:none;transition:opacity .2s}
   body.menu .velo{opacity:1;pointer-events:auto}
   body.menu{overflow:hidden}
-  header .wrap{padding-block:20px 12px;gap:10px}header svg{width:34px}.boleto{width:min(290px,80vw);padding:24px 16px 14px}.boleto .cur{font-size:20px;margin-top:4px}header h1{font-size:36px}header p{display:none}
+  header .wrap{padding-block:20px 12px;gap:10px}header svg{width:34px}.boleto{width:min(290px,80vw);padding:24px 16px 14px}.boleto .cur{font-size:20px;margin-top:4px}header h1{font-size:36px}.boleto p{display:none}header p.bajada{font-size:14px;margin-top:10px;padding-inline:8px}
 }
 @media (min-width:900px){
   .lay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1160px;margin:0 auto;padding-inline:max(2vw,16px)}
@@ -88,6 +89,7 @@ header svg{flex:none;width:58px;height:auto}
     <h1>COMODÍN</h1>
     <p>TURNOS · FALTA UNO · GRUPOS</p>
   </div>
+  <p class="bajada">Los turnos fijos de todos los clubes de la zona en un solo lugar. ¿Te falta uno? Lo publicás y se suma quien pueda.</p>
   <div class="yo" id="yo" hidden><span id="yoNom"></span><button type="button" class="salir" data-a="salir">Salir</button></div>
 </div></header>
 <div class="topbar"><button type="button" class="hamb" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="n" id="nTot" hidden>0</span></button><span id="secNom">Falta gente</span></div>
