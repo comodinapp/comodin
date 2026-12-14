@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc", ".github/**", "src/**", "**/.*", "**/node_modules/**", "README.md", "firestore.rules", "prueba/clubes-base.txt"],
+    "headers": [{ "source": "**/*.@(html|js)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+  }
+}
