@@ -2,10 +2,12 @@ import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'firebase/auth';
 import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,query,where} from 'firebase/firestore';
 import {getAnalytics,logEvent,isSupported} from 'firebase/analytics';
-let app,auth,fs,an=null,pre='';
+let app,auth,fs,an=null,pre='',mismo=false;
 window.TPBackend={
   init(cfg,prefijo){
     pre=prefijo||'';
+    const h=location.hostname;
+    if(/\.(web\.app|firebaseapp\.com)$/.test(h)){cfg={...cfg,authDomain:h};mismo=true}
     app=initializeApp(cfg);auth=getAuth(app);fs=getFirestore(app);
     isSupported().then(ok=>{if(ok&&cfg.measurementId&&!pre)an=getAnalytics(app)}).catch(()=>{});
     getRedirectResult(auth).catch(()=>{});
@@ -13,6 +15,7 @@ window.TPBackend={
   onUser(cb){return onAuthStateChanged(auth,cb)},
   async login(){
     const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    if(mismo){await signInWithRedirect(auth,p);return}
     try{await signInWithPopup(auth,p)}
     catch(e){if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;throw e}
   },
