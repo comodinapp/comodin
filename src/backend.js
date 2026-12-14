@@ -7,7 +7,8 @@ window.TPBackend={
   init(cfg,prefijo){
     pre=prefijo||'';
     const h=location.hostname;
-    if(/\.(web\.app|firebaseapp\.com)$/.test(h)){cfg={...cfg,authDomain:h};mismo=true}
+    if(h.endsWith('.web.app')){location.replace('https://'+h.replace(/\.web\.app$/,'.firebaseapp.com')+location.pathname+location.search+location.hash);return}
+    mismo=h===cfg.authDomain;
     app=initializeApp(cfg);auth=getAuth(app);fs=getFirestore(app);
     isSupported().then(ok=>{if(ok&&cfg.measurementId&&!pre)an=getAnalytics(app)}).catch(()=>{});
     getRedirectResult(auth).catch(()=>{});
