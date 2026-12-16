@@ -77,6 +77,17 @@ header p.bajada{margin:12px 0 0;max-width:44ch;font-size:15px;font-weight:400;le
   .velo{display:none}
   header .wrap{max-width:1160px;padding-inline:max(2vw,16px)}
 }
+.abajo{display:none}
+@media (max-width:899px){
+  .abajo{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid light-dark(#0001,#fff2);box-shadow:0 -4px 18px #0000001a;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .abajo a,.abajo button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;min-height:52px;padding:4px 2px;color:light-dark(#5b6660,#b9c4d6);text-decoration:none;font:500 11.5px Archivo,sans-serif;position:relative;border-radius:12px;cursor:pointer}
+  .abajo svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .abajo [aria-current=page]{color:var(--court);font-weight:700}
+  .abajo [aria-current=page] svg{stroke-width:2.3}
+  .abajo .n{position:absolute;top:0;left:calc(50% + 6px);background:var(--rosa);color:#fff;min-width:18px;font-size:11px;line-height:18px;padding:0 5px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .topbar .hamb{display:none}.topbar{padding-block:12px;justify-content:center}
+}
 </style>
 <div class="prueba" id="prueba" hidden>Versión de prueba: los datos que cargues acá no aparecen en la app real.</div>
 <header><div class="wrap">
@@ -96,6 +107,8 @@ header p.bajada{margin:12px 0 0;max-width:44ch;font-size:15px;font-weight:400;le
 </div></header>
 <div class="topbar"><button type="button" class="hamb" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="n" id="nTot" hidden>0</span></button><span id="secNom">Falta gente</span></div>
 <div class="velo" id="velo"></div>
+<nav class="abajo" aria-label="Accesos rápidos"><a href="#faltan" data-v="faltan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 6.5q6 5.5 0 11M18.5 6.5q-6 5.5 0 11"/></svg>Falta gente<span class="n" id="bFaltan" hidden></span></a><a href="#paravos" data-v="paravos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Para vos<span class="n" id="bPara" hidden></span></a><a href="#mios" data-v="mios"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mis turnos</a><a href="#grupos" data-v="grupos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.4c2.4.1 4 1.6 4.5 4.6"/></svg>Grupos<span class="n" id="bGrupos" hidden></span></a><button type="button" id="bMas" data-mas="1" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-4 3.8-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/></svg>Más<span class="n" id="bAvisos" hidden></span></button></nav>
+
 <div class="lay"><nav id="menu" aria-label="Secciones"><div class="mhead">Comodín<button type="button" id="menuX" aria-label="Cerrar menú">×</button></div><div id="tabs">
   <a href="#faltan" data-v="faltan">Falta gente<span class="n" id="nFaltan">0</span></a>
   <a href="#paravos" data-v="paravos">Para vos<span class="n" id="nPara" hidden>0</span></a>
@@ -704,8 +717,9 @@ function jSumar(){
   ui.juegan.push(j);render();const e=$('#jIn');if(e){e.value='';e.focus()}
 }
 const SECCIONES={faltan:'Falta gente',paravos:'Para vos',grupos:'Mis grupos',fijos:'Turnos fijos',jugadores:'Jugadores',mios:'Mis turnos',perfil:'Mi perfil',unirse:'Invitación'};
-function menu(abrir){document.body.classList.toggle('menu',abrir);$('#menuBtn').setAttribute('aria-expanded',abrir?'true':'false')}
+function menu(abrir){document.body.classList.toggle('menu',abrir);$('#menuBtn').setAttribute('aria-expanded',abrir?'true':'false');$('#bMas').setAttribute('aria-expanded',abrir?'true':'false')}
 $('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+$('#bMas').addEventListener('click',()=>menu(true));
 $('#menuX').addEventListener('click',()=>menu(false));$('#velo').addEventListener('click',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',()=>menu(false)));
@@ -716,14 +730,16 @@ function render(){
   $('#nFaltan').textContent=n;
   const ng=contarGrupos(),bg=$('#nGrupos');bg.textContent=ng;bg.hidden=!ng;
   $('#secNom').textContent=SECCIONES[view]||'Comodín';
-  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('#tabs a,.abajo a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  {const m=['fijos','jugadores','perfil'].includes(view),bm=$('#bMas');if(m)bm.setAttribute('aria-current','page');else bm.removeAttribute('aria-current')}
   const act=document.activeElement,fid=act&&act.id,pos=act&&act.selectionStart;
   const keep={};['pD','pR','pI','pNota'].forEach(i=>{const e=$('#'+i);if(e)keep[i]=e.value});
   if(view==='mios'&&$('#fT')&&$('#fT').contains(act))return; // no pisar lo que se está escribiendo
   if(view==='perfil'&&$('#fP')&&$('#fP').contains(act))return;
   $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():view==='jugadores'?vJugadores():view==='grupos'?vGrupos():view==='unirse'?vUnirse():vFaltan();
   avisar();const nn=notis();
-  {const t=(+$('#nPara').textContent||0)*(!$('#nPara').hidden)+ng+nn,e=$('#nTot');e.textContent=t;e.hidden=!t}
+  {const t=(+$('#nPara').textContent||0)*(!$('#nPara').hidden)+ng+nn,e=$('#nTot');e.textContent=t;e.hidden=!t;
+   const bd=(id,v)=>{const x=$('#'+id);x.textContent=v>9?'9+':v;x.hidden=!v};bd('bPara',(+$('#nPara').textContent||0)*(!$('#nPara').hidden));bd('bGrupos',ng);bd('bFaltan',me?pedidosPend():0);bd('bAvisos',nn)}
   for(const [i,v] of Object.entries(keep)){const e=$('#'+i);if(e)e.value=v}
   if($('#pPub'))$('#pPub').disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1;
   if(fid&&$('#'+fid)){const e=$('#'+fid);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
