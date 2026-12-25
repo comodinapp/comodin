@@ -77,6 +77,17 @@ header p.bajada{margin:12px 0 0;max-width:44ch;font-size:15px;font-weight:400;le
   .velo{display:none}
   header .wrap{max-width:1160px;padding-inline:max(2vw,16px)}
 }
+.abajo{display:none}
+@media (max-width:899px){
+  .abajo{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid light-dark(#0001,#fff2);box-shadow:0 -4px 18px #0000001a;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .abajo a,.abajo button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;min-height:52px;padding:4px 2px;color:light-dark(#5b6660,#b9c4d6);text-decoration:none;font:500 11.5px Archivo,sans-serif;position:relative;border-radius:12px;cursor:pointer}
+  .abajo svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .abajo [aria-current=page]{color:var(--court);font-weight:700}
+  .abajo [aria-current=page] svg{stroke-width:2.3}
+  .abajo .n{position:absolute;top:0;left:calc(50% + 6px);background:var(--rosa);color:#fff;min-width:18px;font-size:11px;line-height:18px;padding:0 5px}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .topbar .hamb{display:none}.topbar{padding-block:12px;justify-content:center}
+}
 </style>
 <div class="prueba" id="prueba" hidden>Versión de prueba: los datos que cargues acá no aparecen en la app real.</div>
 <header><div class="wrap">
@@ -96,6 +107,8 @@ header p.bajada{margin:12px 0 0;max-width:44ch;font-size:15px;font-weight:400;le
 </div></header>
 <div class="topbar"><button type="button" class="hamb" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="n" id="nTot" hidden>0</span></button><span id="secNom">Falta gente</span></div>
 <div class="velo" id="velo"></div>
+<nav class="abajo" aria-label="Accesos rápidos"><a href="#faltan" data-v="faltan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.5 6.5q6 5.5 0 11M18.5 6.5q-6 5.5 0 11"/></svg>Falta gente<span class="n" id="bFaltan" hidden></span></a><a href="#paravos" data-v="paravos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Para vos<span class="n" id="bPara" hidden></span></a><a href="#mios" data-v="mios"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Mis turnos</a><a href="#grupos" data-v="grupos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.4c2.4.1 4 1.6 4.5 4.6"/></svg>Grupos<span class="n" id="bGrupos" hidden></span></a><button type="button" id="bMas" data-mas="1" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-4 3.8-6.2 7.5-6.2s6.6 2.2 7.5 6.2"/></svg>Más<span class="n" id="bAvisos" hidden></span></button></nav>
+
 <div class="lay"><nav id="menu" aria-label="Secciones"><div class="mhead">Comodín<button type="button" id="menuX" aria-label="Cerrar menú">×</button></div><div id="tabs">
   <a href="#faltan" data-v="faltan">Falta gente<span class="n" id="nFaltan">0</span></a>
   <a href="#paravos" data-v="paravos">Para vos<span class="n" id="nPara" hidden>0</span></a>
@@ -155,6 +168,7 @@ label input,label select,label textarea,.panel select,.panel input{min-height:44
 .map{font-family:Archivo,sans-serif;font-size:13px;font-weight:600;color:var(--court);text-decoration:none;margin-left:6px;padding:6px 10px;border-radius:20px;background:light-dark(#EEE8DA,#1E3A66);white-space:nowrap;vertical-align:middle}
 :root[data-theme=dark] .map{color:#FFB066}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .map{color:#FFB066}}
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;text-decoration:none}
+.notis{display:grid;gap:8px;margin-bottom:10px}.noti{background:var(--card);border:2px solid var(--ball);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:14px}.noti.mala{border-color:var(--rosa)}.noti.buena{border-color:var(--court)}.noti .na{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.noti .na button,.noti .na a{font-size:13px;padding:7px 12px}
 .estado{grid-column:1/-1;margin-top:6px;padding:10px 12px;border-radius:10px;background:light-dark(#EEE8DA,#1E3A66);font-size:14px;font-weight:500}
 .estado.ok{background:var(--ball);color:var(--ballink)}.estado.no{background:light-dark(#fde7e3,#3a1f1b)}
 .pedidos{grid-column:1/-1;margin-top:8px;padding:10px 12px;border:2px solid var(--ball);border-radius:12px;display:grid;gap:8px;font-size:14px}
@@ -184,7 +198,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:500}label.chk inpu
 .toast.on{opacity:1}
 @media(max-width:560px){form.f{grid-template-columns:minmax(0,1fr)}.time{min-width:60px}.time .big{font-size:21px}}
 </style>
-<div class="wrap" style="padding-top:14px"><a href="#paravos" id="aviso" class="aviso" hidden><span></span> Ver ahora →</a><a href="#faltan" id="pedidos" class="aviso" style="margin-top:8px" hidden><span></span> Confirmar →</a></div>
+<div class="wrap" style="padding-top:14px"><div id="notis" class="notis" aria-live="polite"></div><a href="#paravos" id="aviso" class="aviso" hidden><span></span> Ver ahora →</a><a href="#faltan" id="pedidos" class="aviso" style="margin-top:8px" hidden><span></span> Confirmar →</a></div>
 <main class="wrap" id="app"><div class="status">Cargando…</div></main>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -226,7 +240,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 
 let nomGoogle='',apeGoogle='',lectura=false,db=null,user=null,me=null,view='faltan',ready=false;
 const S={turnos:{},lugares:{},anot:{},perfiles:{},clubes:{},unirse:{},grupos:{},gOwn:{},gMem:{},priv:[]};
-const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:'',fLoc:'',jTxt:'',jGen:'',jCat:'',jPos:'',grupo:null,gBus:'',unirse:''};
+const ui={calMes:0,calSel:'',editId:null,falta:null,borrar:null,fDia:'',fFor:'',fTxt:'',fClub:'',fLoc:'',jTxt:'',jGen:'',jCat:'',jPos:'',grupo:null,gBus:'',unirse:'',bajar:null};
 const CLUBES_BASE=[["Castelar", "Búfalo Paddle Courts", "Hipólito Bouchard 1731", ""], ["Castelar", "Castelar Tenis y Pádel", "Gral. Munilla 2153", ""], ["Castelar", "The Padel Club Castelar", "Salvador Curutchet 3000", ""], ["El Palomar", "Sport Padel", "Ing. Guillermo Marconi 1624", ""], ["El Palomar", "Vilanova Padel", "Cacique Coliqueo 1041", ""], ["Francisco Álvarez", "Back to Padel Social Club", "Jacinto Verdaguer 1033", ""], ["Francisco Álvarez", "El Corralón FP", "Semana de Mayo 1035", ""], ["Francisco Álvarez", "Le Club Padel", "Av. Gral. San Martín 7300", ""], ["General Rodríguez", "3+1 Padel", "Caporale 251", ""], ["General Rodríguez", "Belgrano Padel", "Belgrano 463", ""], ["General Rodríguez", "El Predio", "Colectora Sur Acceso Oeste y Los Granados", ""], ["General Rodríguez", "Gambeteando Pádel y Fútbol", "Acceso Oeste", ""], ["General Rodríguez", "Gioco Padel Club", "Carola Lorenzini", "https://maps.app.goo.gl/GBiPET5zFdthiVt58"], ["General Rodríguez", "Inicio Padel", "", ""], ["General Rodríguez", "Padel PAC", "French 983", ""], ["General Rodríguez", "Pampa", "Ruta 28 km 1", ""], ["General Rodríguez", "Renato Padel", "Pres. Arturo Frondizi 350", ""], ["General Rodríguez", "Ventaja Padel", "Francisco Muñoz 1766", ""], ["Haedo", "Ultimate Padel", "Dr. Luis Güemes 369", ""], ["Ituzaingó", "Arena Padel Barcala", "Av. Pres. Perón 7243", ""], ["Ituzaingó", "BON Padel Parque Leloir", "Cerrito 1107", ""], ["Ituzaingó", "Club Leloir Tenis", "La Coyunda 2324", ""], ["Ituzaingó", "Club West Open", "Bacacay 1102", ""], ["Ituzaingó", "Complejo Solana", "Las Tacuaras 2975", ""], ["Ituzaingó", "De Tako Fútbol Padel Club", "Gral. José María Paz 214", ""], ["Ituzaingó", "El Palmar", "Av. Rivadavia 23332", ""], ["Ituzaingó", "Lasaigues Padel Leloir", "De la Tradición 2042", ""], ["Ituzaingó", "Los Álamos", "Laprida 442", ""], ["Ituzaingó", "Pádel Cariló", "Gral. Pinto 2585", ""], ["Ituzaingó", "Padel Inn", "Manuel Acevedo 47", ""], ["Ituzaingó", "Pádel La Casona", "Cuyo 117", ""], ["Ituzaingó", "Pasing", "Cnel. Rafael Hortiguera 1568", ""], ["Ituzaingó", "Peak Padel", "Colectora Sur Acceso Oeste 6828", ""], ["Ituzaingó", "Samaa Pádel", "Av. Rivadavia 22800", ""], ["Ituzaingó", "Shangrilá", "", ""], ["La Reja", "Aleph Sport", "Reverendo Padre Fahy 1635", ""], ["La Reja", "Club de Pádel Dos Leones", "Belisario Roldán 1600", ""], ["La Reja", "Gioco", "", ""], ["La Reja", "Shark Padel Club", "Azteca 1575", ""], ["La Reja", "TigerPadel La Reja", "Colectora Gaona km 41", ""], ["Luján", "Ac Padel Club", "Sta. Elena 998", ""], ["Luján", "Álamos Padel Club", "Leopoldo Lugones", ""], ["Luján", "Drop Pádel Club", "San Roque 961", ""], ["Luján", "Elite Padel", "Las Acacias 520", ""], ["Luján", "LTC Padel", "Colón 550", ""], ["Luján", "Luján Padel Center", "Av. Fray Manuel de Torres 2346", ""], ["Luján", "My Padel", "Fray Manuel de Torres y Luis Gogna", ""], ["Luján", "Paddle San Bernardo", "Joaquín V. González 530", ""], ["Luján", "Padel Club Ferro", "Hipólito Yrigoyen 1200", ""], ["Luján", "Padel La Paleta", "Adolfo Alsina 2761", ""], ["Luján", "Panamá Padel", "Caseros 1519", ""], ["Luján", "Rebote Padel", "", ""], ["Luján", "Shad Padel", "Fray Manuel de Torres 2208", ""], ["Luján", "Z Pádel", "Los 33 Orientales 110", ""], ["Merlo", "Bosques Centro de Pádel", "Osorio 1481", ""], ["Merlo", "El Descuelgue Padel", "Ayacucho 725", ""], ["Merlo", "El Encuentro", "Tonelero 650", ""], ["Merlo", "El Viejo Molino", "9 de Julio 639", ""], ["Merlo", "Genesis Padel", "Ángel Vicente Peñaloza 3485", ""], ["Merlo", "La Cantera", "Av. de la Unión 1825", ""], ["Merlo", "Lucky Pádel", "París 1288", ""], ["Merlo", "Nuevo Oasis Fútbol y Pádel", "Santiago del Estero 2151", ""], ["Merlo", "Oasis Padel Club", "Espejo y Portela", ""], ["Merlo", "Padel Falta1", "Ferrari", ""], ["Merlo", "Padel Krag", "Empedrado 480", ""], ["Merlo", "Penta Padel", "Av. Patricios 6316", ""], ["Merlo", "Retos Pádel", "Montiel 2673", ""], ["Merlo", "Yael Club", "F. J. Goya 2442", ""], ["Moreno", "La Plazoleta Padel", "Dr. Eduardo Asconape 386", ""], ["Moreno", "Las Leñas", "Av. Bartolomé Mitre 2065", ""], ["Moreno", "Los Pinos Paddle", "Gral. Güemes 451", ""], ["Moreno", "Padel HOM", "Faraday 2847", ""], ["Moreno", "RedFit Padel Nine", "Victorica 1128", ""], ["Morón", "Arena Padel", "Av. Eva Perón 2270", ""], ["Morón", "Bunker Padel", "Carlos Pellegrini 823", ""], ["Morón", "Club Padel Pro", "Córdoba 849", ""], ["Morón", "Complejo Boxxu", "Córdoba 901", ""], ["Morón", "Nivel Uno Padel", "Juan José Paso 234", ""], ["Morón", "Nivel Uno Padel La Casona", "Int. Abel Costa 770", ""], ["Morón", "The Padel LAB", "Av. Rivadavia 17663", ""], ["Paso del Rey", "Pádel LP Zona Oeste", "Padre Varvello 4427", ""], ["Paso del Rey", "Zapiola Padel", "Padre Varvello 4000", ""], ["Pontevedra", "PPF Arenar R21", "Av. Otero 622", ""], ["San Antonio de Padua", "4x4 Padel", "Entre Ríos 234", ""], ["San Antonio de Padua", "Aruba Fútbol y Paddle", "Nobel 600", ""], ["San Antonio de Padua", "PadelHaus Padua", "11 de Noviembre 1055", ""], ["Trujui", "Donati Padel", "Ecuador 8800", ""], ["Trujui", "La Sodería Pádel Club", "Gral. Oribe 1302", ""]];
 const norm=x=>String(x||'').toLowerCase().replace(/\bgral\b\.?/g,'general').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function clubes(){
@@ -283,6 +297,46 @@ function paraMi(){
     if(!disp.has(pYmd(l.fecha).getDay()+'-'+franja(l.hora)))return false;const an=anotadas(l.key,l);return !an.some(a=>a.u===me)&&cupos(l,an).t>0});
 }
 function pedidosPend(){let n=0;for(const l of abiertas())if(l.own===me)n+=anotadas(l.key,l).filter(a=>a.e==='pend').length;return n}
+/* ---------- avisos de la app (bajas, confirmaciones, cierres) ---------- */
+function lugarDeKey(k){
+  k=String(k||'');
+  if(k.startsWith('g:')){const [gid,id]=k.slice(2).split('|');const g=S.grupos[gid];const l=g&&(g.items||[]).find(x=>x.id===id);return l?{...l,own:g.own,g:gid,key:k}:null}
+  const [own,id]=k.split('|');const l=(S.lugares[own]?.items||[]).find(x=>x.id===id);return l?{...l,own,key:k}:null;
+}
+const misBajas=()=>S.anot[me]?.bajas||[];
+const NV='tp-avisos-vistos';
+function notiVistas(){try{return new Set(JSON.parse(localStorage.getItem(NV)||'[]'))}catch(e){return new Set()}}
+function notiOk(id){try{const v=[...notiVistas(),id].slice(-300);localStorage.setItem(NV,JSON.stringify(v))}catch(e){}render()}
+function notiLista(){
+  if(!me)return [];
+  const h=hoy(),out=[];
+  for(const [u,d] of Object.entries(S.anot)){if(u===me)continue;
+    for(const b of (d.bajas||[])){const l=lugarDeKey(b.k);if(l&&l.own===me&&l.fecha>=h)out.push({id:'baja|'+b.k+'|'+u+'|'+b.t,tipo:'baja',u,l,p:b.p})}}
+  for(const k of Object.keys(misAnot())){const l=lugarDeKey(k);if(!l||l.fecha<h||l.own===me)continue;
+    if(l.ok&&l.ok[me])out.push({id:'ok|'+k,tipo:'ok',u:l.own,l});
+    else if(l.rech&&l.rech[me])out.push({id:'rech|'+k,tipo:'rech',u:l.own,l});
+    else if(l.cerrado)out.push({id:'cerro|'+k,tipo:'cerro',u:l.own,l});}
+  const v=notiVistas();return out.filter(a=>!v.has(a.id));
+}
+function notis(){
+  const e=$('#notis');if(!e)return 0;const L=notiLista(),yo=alias(S.perfiles[me]);
+  e.innerHTML=L.map(a=>{const l=a.l,quien=esc(nombre(a.u));let t,cls='',acts='';
+    if(a.tipo==='baja'){cls='mala';t='🔔 <strong>'+quien+'</strong> se bajó de tu turno del '+esc(turnoTxt(l))+(a.p&&a.p!=='indistinto'?' (jugaba de '+esc(POS[a.p])+')':'')+'.'+(l.cerrado?' Tu búsqueda estaba cerrada: si querés, reabrila para conseguir a alguien.':' Ya se liberó el lugar en tu búsqueda.');
+      const w=waLink(S.perfiles[a.u]?.wa,'¡Hola '+nombre(a.u)+'! Vi que te bajaste del turno del '+turnoTxt(l)+'. ¿Todo bien?');
+      if(l.cerrado)acts+='<button class="pri" data-a="reabrir" data-k="'+esc(l.key)+'">Reabrir búsqueda</button>';
+      if(w)acts+='<a class="sec btn" href="'+esc(w)+'" target="_blank" rel="noopener">Escribirle</a>';}
+    else if(a.tipo==='ok'){cls='buena';t='🎾 ¡<strong>'+quien+'</strong> te confirmó para el '+esc(turnoTxt(l))+'!'}
+    else if(a.tipo==='rech'){t='🔔 <strong>'+quien+'</strong> no pudo confirmarte para el '+esc(turnoTxt(l))+'. Esta vez no quedó lugar.'}
+    else{t='🔔 <strong>'+quien+'</strong> cerró la búsqueda del '+esc(turnoTxt(l))+' sin confirmar tu pedido.'}
+    return '<div class="noti '+cls+'"><div>'+t+'</div><div class="na">'+acts+'<button class="sec" data-a="notiOk" data-id="'+esc(a.id)+'">Entendido</button></div></div>'}).join('');
+  return L.length;
+}
+async function reabrir(k){
+  const l=lugarDeKey(k);if(!l||l.own!==me)return;
+  if(l.g){const g=S.grupos[l.g];await guardarGrupo(l.g,{...g,items:(g.items||[]).map(x=>x.id===l.id?{...x,cerrado:false}:x)},'Búsqueda reabierta para tu grupo')}
+  else await guardar('lugares/'+me,{items:misLug().map(x=>x.id===l.id?{...x,cerrado:false}:x)},'Búsqueda reabierta: ya aparece en “Falta gente”');
+  track('busqueda_reabierta');
+}
 const posTxt=p=>p==='indistinto'?'cualquiera':POS[p];
 function cardLugar(l,ids){
   const an=anotadas(l.key,l);an.forEach(a=>ids.add(a.u));ids.add(l.own);
@@ -296,8 +350,14 @@ function cardLugar(l,ids){
     else if(mia.e==='rech')estado='<div class="estado no">Esta vez no quedó lugar para vos.</div>';
     else estado='<div class="estado">Pediste lugar de '+esc(posTxt(mia.p))+'. Esperando el OK de '+esc(nombre(l.own))+'.</div>';
     const w=mia.e==='pend'&&waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'!\nTe pedí lugar'+(mia.p!=='indistinto'?' de '+POS[mia.p]:'')+' en tu turno del '+turnoTxt(l)+' en Comodín 🎾\n¿Me confirmás?\n'+yoNom);
-    acts=(w?'<a class="pri btn" href="'+esc(w)+'" target="_blank" rel="noopener">Avisarle por WhatsApp</a>':'')+(mia.e!=='rech'?'<button class="sec" data-a="bajo" data-k="'+esc(l.key)+'">'+(mia.e==='ok'?'Me bajo':'Cancelar pedido')+'</button>':'');
+    acts=(w?'<a class="pri btn" href="'+esc(w)+'" target="_blank" rel="noopener">Avisarle por WhatsApp</a>':'')+(mia.e!=='rech'?'<button class="sec" data-a="bajo" data-k="'+esc(l.key)+'" data-e="'+mia.e+'">'+(mia.e==='ok'?'Me bajo':'Cancelar pedido')+'</button>':'');
+    if(mia.e==='ok'&&ui.bajar===l.key){
+      const wb=waLink(S.perfiles[l.own]?.wa,'¡Hola '+nombre(l.own)+'!\nPerdón, me tengo que bajar de tu turno del '+turnoTxt(l)+'. Ya lo marqué en Comodín así se libera el lugar 🙏\n'+yoNom);
+      estado+='<div class="estado no">¿Seguro que te bajás? Se libera tu lugar y a '+esc(nombre(l.own))+' le llega el aviso en la app.'+(wb?' Mandale también un WhatsApp así se entera ya.':'')+'</div>';
+      acts=(wb?'<a class="dan btn" href="'+esc(wb)+'" target="_blank" rel="noopener" data-a="bajoSi" data-k="'+esc(l.key)+'">Me bajo y le aviso por WhatsApp</a>':'<button class="dan" data-a="bajoSi" data-k="'+esc(l.key)+'">Sí, me bajo</button>')+'<button class="sec" data-a="bajoNo">No, sigo</button>';
+    }
   }
+  else if(me&&misBajas().some(b=>b.k===l.key))acts='<span class="hint">Te bajaste de este turno.</span>';
   else if(!me){}
   else if(!perfilOk(me))acts='<a class="pri btn" href="#perfil">Completá tu perfil para anotarte</a>';
   else if(!generoOk(l,me))acts='<span class="hint">Este turno es '+esc(l.formato.toLowerCase())+'.</span>';
@@ -657,8 +717,9 @@ function jSumar(){
   ui.juegan.push(j);render();const e=$('#jIn');if(e){e.value='';e.focus()}
 }
 const SECCIONES={faltan:'Falta gente',paravos:'Para vos',grupos:'Mis grupos',fijos:'Turnos fijos',jugadores:'Jugadores',mios:'Mis turnos',perfil:'Mi perfil',unirse:'Invitación'};
-function menu(abrir){document.body.classList.toggle('menu',abrir);$('#menuBtn').setAttribute('aria-expanded',abrir?'true':'false')}
+function menu(abrir){document.body.classList.toggle('menu',abrir);$('#menuBtn').setAttribute('aria-expanded',abrir?'true':'false');$('#bMas').setAttribute('aria-expanded',abrir?'true':'false')}
 $('#menuBtn').addEventListener('click',()=>menu(!document.body.classList.contains('menu')));
+$('#bMas').addEventListener('click',()=>menu(true));
 $('#menuX').addEventListener('click',()=>menu(false));$('#velo').addEventListener('click',()=>menu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.querySelectorAll('#tabs a').forEach(a=>a.addEventListener('click',()=>menu(false)));
@@ -669,14 +730,16 @@ function render(){
   $('#nFaltan').textContent=n;
   const ng=contarGrupos(),bg=$('#nGrupos');bg.textContent=ng;bg.hidden=!ng;
   $('#secNom').textContent=SECCIONES[view]||'Comodín';
-  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('#tabs a,.abajo a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  {const m=['fijos','jugadores','perfil'].includes(view),bm=$('#bMas');if(m)bm.setAttribute('aria-current','page');else bm.removeAttribute('aria-current')}
   const act=document.activeElement,fid=act&&act.id,pos=act&&act.selectionStart;
   const keep={};['pD','pR','pI','pNota'].forEach(i=>{const e=$('#'+i);if(e)keep[i]=e.value});
   if(view==='mios'&&$('#fT')&&$('#fT').contains(act))return; // no pisar lo que se está escribiendo
   if(view==='perfil'&&$('#fP')&&$('#fP').contains(act))return;
   $('#app').innerHTML=lectura&&(view==='mios'||view==='perfil'||view==='paravos')?'<div class="empty">'+esc('Estás viendo el tablero en modo lectura. Para cargar tus turnos, tu perfil o anotarte, pedile a quien te pasó el link que te invite con tu mail desde Compartir, con permiso para participar.')+'</div>':view==='fijos'?vFijos():view==='mios'?vMios():view==='perfil'?vPerfil():view==='paravos'?vParaVos():view==='jugadores'?vJugadores():view==='grupos'?vGrupos():view==='unirse'?vUnirse():vFaltan();
-  avisar();
-  {const t=(+$('#nPara').textContent||0)*(!$('#nPara').hidden)+ng,e=$('#nTot');e.textContent=t;e.hidden=!t}
+  avisar();const nn=notis();
+  {const t=(+$('#nPara').textContent||0)*(!$('#nPara').hidden)+ng+nn,e=$('#nTot');e.textContent=t;e.hidden=!t;
+   const bd=(id,v)=>{const x=$('#'+id);x.textContent=v>9?'9+':v;x.hidden=!v};bd('bPara',(+$('#nPara').textContent||0)*(!$('#nPara').hidden));bd('bGrupos',ng);bd('bFaltan',me?pedidosPend():0);bd('bAvisos',nn)}
   for(const [i,v] of Object.entries(keep)){const e=$('#'+i);if(e)e.value=v}
   if($('#pPub'))$('#pPub').disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1;
   if(fid&&$('#'+fid)){const e=$('#'+fid);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
@@ -744,13 +807,17 @@ async function decidir(id,u,okv){
     if(okv){ok[u]=true;delete rech[u]}else{rech[u]=true;delete ok[u]}return {...x,ok,rech}});
   await guardar('lugares/'+me,{items},okv?'Aceptado. Avisale por WhatsApp tocando su nombre':'Pedido rechazado');
 }
-async function anotar(k,fecha,si,p){
+async function anotar(k,fecha,si,p,baja){
   if(si&&!perfilOk(me)){toast('Completá tu perfil para anotarte');location.hash='perfil';return}
   const items={};const h=hoy();
   for(const [kk,v] of Object.entries(misAnot()))if((anotFecha(v)||'')>=h)items[kk]=v;
+  const prev=misAnot()[k];
   if(si)items[k]={f:fecha,p:p||'indistinto'};else delete items[k];
+  const bajas=misBajas().filter(b=>(b.f||'')>=h);
+  if(!si&&baja){const l=lugarDeKey(k);bajas.push({k,t:Date.now(),f:l?l.fecha:anotFecha(prev)||h,p:anotPos(prev)})}
   track(si?'pedido_enviado':'pedido_cancelado',{posicion:p||''});
-  await guardar('anot/'+me,{items},si?'Pedido enviado. Avisale por WhatsApp para que te confirme':'Te bajaste del turno');
+  ui.bajar=null;
+  await guardar('anot/'+me,{items,bajas:bajas.slice(-30)},si?'Pedido enviado. Avisale por WhatsApp para que te confirme':baja?'Te bajaste. Le avisamos en la app':'Pedido cancelado');
 }
 
 /* ---------- eventos ---------- */
@@ -784,7 +851,11 @@ document.addEventListener('click',e=>{
   else if(a==='publicarG')publicarG(id);
   else if(a==='pedirUnirse')pedirUnirse(b.dataset.g);
   else if(a==='copiarUnirse'){navigator.clipboard.writeText(b.dataset.l).then(()=>toast('Link copiado'),()=>toast(b.dataset.l))}
-  else if(a==='bajo')anotar(b.dataset.k,'',false);
+  else if(a==='bajo'){if(b.dataset.e==='ok'){ui.bajar=b.dataset.k;render()}else anotar(b.dataset.k,'',false)}
+  else if(a==='bajoSi')anotar(b.dataset.k,'',false,'',true);
+  else if(a==='bajoNo'){ui.bajar=null;render()}
+  else if(a==='notiOk')notiOk(id);
+  else if(a==='reabrir')reabrir(b.dataset.k);
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
