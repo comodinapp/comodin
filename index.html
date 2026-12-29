@@ -446,21 +446,20 @@ function vFijos(){
     (html||'<div class="empty">No hay turnos públicos con ese filtro todavía.</div>');
 }
 
-function clubOpts(loc,curKey){
-  if(!loc)return '<option value="" selected disabled>Primero elegí la localidad</option>';
-  if(loc==='__otra')return '<option value="__otra" selected>+ Cancha nueva</option>';
-  const cs=clubes().filter(c=>c.z===loc);
-  return (curKey?'':'<option value="" selected disabled>Elegí el club</option>')+cs.map(c=>'<option value="'+esc(c.n+'|'+c.z)+'"'+(c.n+'|'+c.z===curKey?' selected':'')+'>'+esc(c.n)+'</option>').join('')+
-    '<option value="__otra"'+(curKey==='__otra'?' selected':'')+'>+ Otra cancha en '+esc(loc)+'</option>';
+function clubOpts(q,curKey){
+  const nq=norm(q),cs=clubes().slice().sort((a,b)=>a.n.localeCompare(b.n,'es')||a.z.localeCompare(b.z,'es')).filter(c=>!nq||norm(c.n+' '+c.z).includes(nq));
+  if(!curKey&&cs.length===1)curKey=cs[0].n+'|'+cs[0].z;
+  if(curKey&&curKey!=='__otra'&&!cs.some(c=>c.n+'|'+c.z===curKey))curKey='';
+  return (curKey?'':'<option value="" selected disabled>'+(cs.length?'Elegí el club ('+cs.length+')':'No encontramos ese club')+'</option>')+
+    cs.map(c=>'<option value="'+esc(c.n+'|'+c.z)+'"'+(c.n+'|'+c.z===curKey?' selected':'')+'>'+esc(c.n)+' — '+esc(c.z)+'</option>').join('')+
+    '<option value="__otra"'+(curKey==='__otra'?' selected':'')+'>+ Otro club (no está en la lista)</option>';
 }
 function clubCampos(t){
   const cur=t.club?clubDe(t):null,otra=!!t.club&&!cur;
-  const loc=cur?cur.z:otra?'__otra':'',curKey=cur?cur.n+'|'+cur.z:otra?'__otra':'';
-  return '<label>Localidad<select name="locSel" id="locSel">'+(loc?'':'<option value="" selected disabled>Elegí la localidad</option>')+
-    localidades().map(z=>'<option value="'+esc(z)+'"'+(z===loc?' selected':'')+'>'+esc(z)+'</option>').join('')+'<option value="__otra"'+(loc==='__otra'?' selected':'')+'>+ Otra localidad</option></select></label>'+
-    '<label>Club<select name="clubSel" id="clubSel">'+clubOpts(loc,curKey)+'</select></label>'+
+  const curKey=cur?cur.n+'|'+cur.z:otra?'__otra':'';
+  return '<label style="grid-column:1/-1">Club<input type="search" id="clubBus" autocomplete="off" placeholder="Buscá por nombre, ej: Gioco" aria-label="Buscar club"><select name="clubSel" id="clubSel" aria-label="Club">'+clubOpts('',curKey)+'</select></label>'+
     '<div class="otra" id="otraClub"'+(otra?'':' hidden')+'><label>Nombre del club<input name="club" maxlength="60" value="'+esc(otra?t.club:'')+'" placeholder="Ej: La Metro Padel"></label>'+
-    '<label>Localidad<input name="zona" id="zonaNueva" maxlength="40" value="'+esc(otra?t.zona||'':'')+'" placeholder="Ej: Moreno"></label><label style="grid-column:1/-1">Link de Google Maps (opcional)<input name="mapsurl" inputmode="url" maxlength="200" placeholder="Pegá el link de Compartir de Google Maps"></label><span class="hint" style="grid-column:1/-1">Se suma a la lista para que la puedan elegir todos.</span></div>';
+    '<label>Localidad<input name="zona" id="zonaNueva" list="locs" maxlength="40" value="'+esc(otra?t.zona||'':'')+'" placeholder="Ej: Moreno"></label><datalist id="locs">'+localidades().map(z=>'<option value="'+esc(z)+'">').join('')+'</datalist><label style="grid-column:1/-1">Link de Google Maps (opcional)<input name="mapsurl" inputmode="url" maxlength="200" placeholder="Pegá el link de Compartir de Google Maps"></label><span class="hint" style="grid-column:1/-1">Se suma a la lista para que la puedan elegir todos.</span></div>';
 }
 function formTurno(t){
   t=t||{dia:2,hora:'19:00',dur:90,canchas:1,formato:'Femenino',vis:'publico'};
@@ -868,6 +867,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='fTxt'){ui.fTxt=e.target.value;render()}
   if(e.target.id==='jTxt'){ui.jTxt=e.target.value;render()}
   if(e.target.id==='gBus'){ui.gBus=e.target.value;render()}
+  if(e.target.id==='clubBus'){const sel=$('#clubSel'),v=sel.value;sel.innerHTML=clubOpts(e.target.value,v);$('#otraClub').hidden=sel.value!=='__otra'}
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='fDia'){ui.fDia=e.target.value;render()}
@@ -876,8 +876,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='fClub'){ui.fClub=e.target.value;render()}
   if(e.target.id==='fLoc'){ui.fLoc=e.target.value;ui.fClub='';render()}
   if(['jGen','jCat','jPos'].includes(e.target.id)){ui[e.target.id]=e.target.value;render()}
-  if(e.target.id==='locSel'){const v=e.target.value;$('#clubSel').innerHTML=clubOpts(v,v==='__otra'?'__otra':'');const o=$('#otraClub');o.hidden=v!=='__otra';if(v==='__otra'){$('#zonaNueva').value='';o.querySelector('input').focus()}}
-  if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden){const l=$('#locSel').value;if(l&&l!=='__otra')$('#zonaNueva').value=l;o.querySelector('input').focus()}}
+  if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden){const q=$('#clubBus').value.trim(),n=o.querySelector('input');if(q&&!n.value)n.value=q;n.focus()}}
 });
 function ruta(){if(!lectura)$('#aviso').hidden=true;const h=location.hash.slice(1);if(h.startsWith('unirse-')){view='unirse';ui.unirse=h.slice(7)}else view=['faltan','paravos','grupos','fijos','jugadores','mios','perfil'].includes(h)?h:'faltan';ui.grupo=null;ui.falta=null;ui.borrar=null;render()}
 addEventListener('hashchange',ruta);
