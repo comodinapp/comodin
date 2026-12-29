@@ -247,7 +247,8 @@ const OCULTOS=['gioconuevo']; // clubes cargados por usuarios que no existen
 function clubes(){
   const m=new Map();
   for(const [z,n,d,u] of CLUBES_BASE)m.set(norm(n+z),{n,z,d,u});
-  for(const dd of Object.values(S.clubes||{}))for(const c of (dd.items||[]))if(c&&c.n&&!OCULTOS.includes(norm(c.n))&&!m.has(norm(c.n+c.z)))m.set(norm(c.n+c.z),{n:String(c.n),z:String(c.z||''),d:'',u:/^https:\/\//.test(c.u||'')?c.u:''});
+  const zs=new Map(CLUBES_BASE.map(([z])=>[norm(z),z]));const zc=z=>zs.get(norm(z))||String(z||'');
+  for(const dd of Object.values(S.clubes||{}))for(let c of (dd.items||[]))if(c&&c.n&&(c={...c,z:zc(c.z)})&&!OCULTOS.includes(norm(c.n))&&!m.has(norm(c.n+c.z)))m.set(norm(c.n+c.z),{n:String(c.n),z:String(c.z||''),d:'',u:/^https:\/\//.test(c.u||'')?c.u:''});
   return [...m.values()].sort((a,b)=>a.z.localeCompare(b.z,'es')||a.n.localeCompare(b.n,'es'));
 }
 const localidades=()=>[...new Set(clubes().map(c=>c.z))];
@@ -421,8 +422,8 @@ async function copiarAviso(key){
 function vFijos(){
   let all=[];
   for(const [own,d] of Object.entries(S.turnos))for(const t of (d.items||[]))all.push({...t,own});
-  const txt=ui.fTxt.toLowerCase();
-  all=all.filter(t=>(ui.fDia===''||String(t.dia)===ui.fDia)&&(!ui.fFor||t.formato===ui.fFor)&&(!ui.fLoc||norm(t.zona)===norm(ui.fLoc))&&(!ui.fClub||t.club===ui.fClub)&&(!txt||(t.club+' '+(t.zona||'')+' '+(t.cat||'')).toLowerCase().includes(txt)));
+  const pals=ui.fTxt.split(/\s+/).map(norm).filter(Boolean);
+  all=all.filter(t=>{if(!((ui.fDia===''||String(t.dia)===ui.fDia)&&(!ui.fFor||t.formato===ui.fFor)))return false;const h=norm(t.club+' '+(t.zona||'')+' '+(clubDe(t)?.z||'')+' '+(t.cat||'')+' '+(t.formato||'')+' '+(t.nota||''));return pals.every(w=>h.includes(w))});
   resolver([...new Set(all.map(t=>t.own))]);
   let html='';
   for(const d of ORDEN){
@@ -440,9 +441,7 @@ function vFijos(){
   return '<div class="bar"><h2>Turnos fijos públicos</h2><span class="hint" style="flex-basis:100%">Turnos abiertos a quien quiera sumarse cuando haya lugar. Los privados no aparecen acá.</span>'+
     '<select id="fDia" aria-label="Día">'+opt('','Todos los días',ui.fDia)+ORDEN.map(d=>opt(String(d),DIAS[d],ui.fDia)).join('')+'</select>'+
     '<select id="fFor" aria-label="Tipo">'+opt('','Todos los tipos',ui.fFor)+['Femenino','Mixto','Masculino'].map(f=>opt(f,f,ui.fFor)).join('')+'</select>'+
-    '<select id="fLoc" aria-label="Localidad">'+opt('','Todas las localidades',ui.fLoc)+localidades().map(z=>'<option value="'+esc(z)+'"'+(ui.fLoc===z?' selected':'')+'>'+esc(z)+'</option>').join('')+'</select>'+
-    '<select id="fClub" aria-label="Club">'+opt('','Todos los clubes',ui.fClub)+[...new Set(clubes().filter(c=>!ui.fLoc||c.z===ui.fLoc).map(c=>c.n))].map(n=>'<option value="'+esc(n)+'"'+(ui.fClub===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
-    '<input id="fTxt" placeholder="Buscar categoría o nota" value="'+esc(ui.fTxt)+'"></div>'+
+    '<input id="fTxt" type="search" autocomplete="off" aria-label="Buscar" placeholder="Buscá club, localidad o categoría (ej: Gioco, Moreno, 5ta)" value="'+esc(ui.fTxt)+'" style="flex:1 1 260px"></div>'+
     (html||'<div class="empty">No hay turnos públicos con ese filtro todavía.</div>');
 }
 
@@ -873,8 +872,6 @@ document.addEventListener('change',e=>{
   if(e.target.id==='fDia'){ui.fDia=e.target.value;render()}
   if(e.target.id==='fFor'){ui.fFor=e.target.value;render()}
   if(['pD','pR','pI'].includes(e.target.id)){const b=$('#pPub');if(b)b.disabled=(+$('#pD').value)+(+$('#pR').value)+(+$('#pI').value)<1}
-  if(e.target.id==='fClub'){ui.fClub=e.target.value;render()}
-  if(e.target.id==='fLoc'){ui.fLoc=e.target.value;ui.fClub='';render()}
   if(['jGen','jCat','jPos'].includes(e.target.id)){ui[e.target.id]=e.target.value;render()}
   if(e.target.id==='clubSel'){const o=$('#otraClub');o.hidden=e.target.value!=='__otra';if(!o.hidden){const q=$('#clubBus').value.trim(),n=o.querySelector('input');if(q&&!n.value)n.value=q;n.focus()}}
 });
