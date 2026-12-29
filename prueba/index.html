@@ -460,7 +460,7 @@ function cargarLeaflet(){
     const j=document.createElement('script');j.src='vendor/leaflet.js';j.onload=ok;j.onerror=()=>{leafletP=null;mal()};document.head.appendChild(j)});
   return leafletP;
 }
-const GEO='tp-geo-v1';
+const GEO='tp-geo-v2';try{localStorage.removeItem('tp-geo-v1')}catch(e){}
 function geoGet(){try{return JSON.parse(localStorage.getItem(GEO)||'{}')}catch(e){return{}}}
 function geoSet(k,v){try{const g=geoGet();g[k]=v;localStorage.setItem(GEO,JSON.stringify(g))}catch(e){}}
 function llComp(k){
@@ -484,11 +484,14 @@ async function geocodificar(pend){
     if(geoGet()[norm(c.n+c.z)]!==undefined)continue;
     const cen=CENTROS[norm(c.z)];
     try{
-      const q=encodeURIComponent((c.d?c.d+', ':'')+c.z+', Buenos Aires, Argentina');
-      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&email=hola.comodinapp@gmail.com&q='+q);
-      const j=await r.json();const x=j&&j[0];
+      if(!c.d||!cen){geoSet(norm(c.n+c.z),0);continue}
+      const q=encodeURIComponent(c.d+', '+c.z+', Buenos Aires, Argentina');
+      const vb=[cen[1]-.06,cen[0]+.05,cen[1]+.06,cen[0]-.05].join(',');
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&countrycodes=ar&bounded=1&viewbox='+vb+'&email=hola.comodinapp@gmail.com&q='+q);
+      const j=await r.json();
+      const x=(j||[]).find(o=>{const a=o.address||{};return [a.city,a.town,a.village,a.suburb,a.city_district,a.municipality,o.display_name].some(v=>v&&norm(v).includes(norm(c.z)))&&/\d/.test(a.house_number||'')});
       const ll=x?[+x.lat,+x.lon]:null;
-      const ok=ll&&cen&&Math.abs(ll[0]-cen[0])<.12&&Math.abs(ll[1]-cen[1])<.15;
+      const ok=ll&&Math.abs(ll[0]-cen[0])<.05&&Math.abs(ll[1]-cen[1])<.06;
       geoSet(norm(c.n+c.z),ok?ll:0);if(ok)hubo=true;
     }catch(e){break}
     await new Promise(r=>setTimeout(r,1100));
