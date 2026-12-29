@@ -463,8 +463,15 @@ function cargarLeaflet(){
 const GEO='tp-geo-v1';
 function geoGet(){try{return JSON.parse(localStorage.getItem(GEO)||'{}')}catch(e){return{}}}
 function geoSet(k,v){try{const g=geoGet();g[k]=v;localStorage.setItem(GEO,JSON.stringify(g))}catch(e){}}
+function llComp(k){
+  let r=null;
+  for(const [u,d] of Object.entries(S.clubes||{}))for(const x of (d.items||[]))if(x&&Array.isArray(x.ll)&&x.ll.length===2&&norm(x.n+(x.z||''))===k){if(u===me)return x.ll.map(Number);r=x.ll.map(Number)}
+  return r;
+}
 function ubicar(t){
-  const c=clubDe(t)||{n:t.club,z:t.zona||'',d:''},k=norm(c.n+c.z),g=geoGet()[k];
+  const c=clubDe(t)||{n:t.club,z:t.zona||'',d:''},k=norm(c.n+c.z),sh=llComp(k);
+  if(sh)return {k,c,ll:sh,aprox:false};
+  const g=geoGet()[k];
   const cen=CENTROS[norm(c.z)];
   if(Array.isArray(g))return {k,c,ll:g,aprox:false};
   if(!cen)return null;
@@ -502,7 +509,7 @@ async function pintarMapa(){
   for(const g of grupos.values()){
     const ts=g.ts.sort((a,b)=>ORDEN.indexOf(+a.dia)-ORDEN.indexOf(+b.dia)||a.hora.localeCompare(b.hora));
     const pop='<h4>'+esc(g.c.n)+'</h4><div class="hint">'+esc(g.c.z)+mapa(ts[0])+'</div>'+ts.map(t=>{const wa=waLink(S.perfiles[t.own]?.wa),mio=t.own===me;
-      return '<div class="pt"><strong>'+DIAS[t.dia]+' '+esc(t.hora)+'</strong> · '+esc(durTxt(t.dur))+'<br>'+esc(t.formato)+(t.cat?' · '+esc(t.cat):'')+' · '+esc(mio?'tu turno':'de '+nombre(t.own))+(!mio&&wa?'<br><a href="'+esc(wa)+'" target="_blank" rel="noopener">Quiero sumarme · WhatsApp</a>':'')+'</div>'}).join('');
+      return '<div class="pt"><strong>'+DIAS[t.dia]+' '+esc(t.hora)+'</strong> · '+esc(durTxt(t.dur))+'<br>'+esc(t.formato)+(t.cat?' · '+esc(t.cat):'')+' · '+esc(mio?'tu turno':'de '+nombre(t.own))+(!mio&&wa?'<br><a href="'+esc(wa)+'" target="_blank" rel="noopener">Quiero sumarme · WhatsApp</a>':'')+'</div>'}).join('')+(me?'<div class="pt"><button type="button" class="sec" style="min-height:34px;padding:0 10px;font-size:13px" data-a="corregirPin" data-n="'+esc(g.c.n)+'" data-z="'+esc(g.c.z)+'">📍 '+(g.aprox?'Ubicar el club':'¿Mal ubicado? Corregir')+'</button></div>':'');
     L.marker(g.ll,{icon:L.divIcon({className:'pin'+(g.aprox?' aprox':''),html:'<div class="pinb"><span>'+ts.length+'</span></div>',iconSize:[34,34],iconAnchor:[17,34],popupAnchor:[0,-30]}),title:g.c.n}).addTo(MAPA).bindPopup(pop,{maxWidth:280});
     pts.push(g.ll);
   }
@@ -510,6 +517,19 @@ async function pintarMapa(){
   else if(pts.length>1)MAPA.fitBounds(pts,{padding:[40,40],maxZoom:14});
   else MAPA.setView(pts[0]||[-34.64,-58.8],pts.length?14:11);
   if(pend.length)geocodificar(pend);
+}
+function corregirPin(n,z){
+  if(!MAPA||!me)return;
+  MAPA.closePopup();const el=$('#mapa');el.style.cursor='crosshair';
+  toast('Tocá en el mapa el lugar exacto de '+n+'. Acercate con + para que quede justo.');
+  MAPA.once('click',async e=>{
+    el.style.cursor='';
+    const ll=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)],k=norm(n+z);
+    const mis=(S.clubes[me]?.items||[]).slice();const i=mis.findIndex(x=>norm(x.n+(x.z||''))===k);
+    if(i>=0)mis[i]={...mis[i],ll};else mis.push({n,z,u:'',ll,soloUbic:true});
+    await guardar('clubes/'+me,{items:mis},'Listo: '+n+' quedó ubicado para todos');
+    track('pin_corregido');
+  });
 }
 
 function clubOpts(q,curKey){
@@ -921,6 +941,7 @@ document.addEventListener('click',e=>{
   else if(a==='bajo'){if(b.dataset.e==='ok'){ui.bajar=b.dataset.k;render()}else anotar(b.dataset.k,'',false)}
   else if(a==='bajoSi')anotar(b.dataset.k,'',false,'',true);
   else if(a==='bajoNo'){ui.bajar=null;render()}
+  else if(a==='corregirPin')corregirPin(b.dataset.n,b.dataset.z);
   else if(a==='vista'){ui.fVista=b.dataset.v;if(ui.fVista!=='mapa'&&MAPA){try{MAPA.remove()}catch(e){}MAPA=null;MAPA_VISTA=null}render()}
   else if(a==='notiOk')notiOk(id);
   else if(a==='reabrir')reabrir(b.dataset.k);
